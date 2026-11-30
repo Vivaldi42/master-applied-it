@@ -46,7 +46,7 @@
 - `run_sam3.sh` runs one prompt per GPU in parallel.
 - Shortened `system-architecture.md`. The details moved to `architecture-details.md`.
 - First working prototype: video and asset list in, final list out, with one manual check. "door" on room002 (exp011): SAM 3 found 9 objects. The check gave 2 correct, 2 duplicate and 5 wrong, so the final count is 2 (hand count 2).
-- Detection test on 43 single images (exp012, "door"): all 8 certain doors found, 15 wrong boxes at a score limit of 0.5 (verdicts by Claude, not checked).
+- Detection test on 43 single images (exp012, "door"): all 8 certain doors found, 15 wrong boxes at a score limit of 0.5 (not checked).
 - Limitation: the check cannot add objects that SAM 3 missed, for example the expansion tank in exp010.
 - Next step: run all room002 assets and measure the time needed for the check.
 
@@ -56,4 +56,15 @@
 - Replaced the stage scripts with one entry program, `python code/run_pipeline.py <method> <room>`. SAM 3 is method 1 in `code/methods/sam3_video.py`. Each room folder uses the file names `video.mp4`, `asset-types.csv` and `ground-truth.csv`. Each run records its inputs, git commit, time per step and peak GPU memory per asset type.
 - Ground truth changes: "cardboard box" and "potted plant" removed from room001 (no reliable hand count). Only fixed wall sockets count: room001 changed from 6 to 1 and "power socket" was renamed "wall socket" in both rooms.
 - Verification (exp016 room001, exp017 room002): all asset types that were not changed give detections identical to the earlier runs. Correct counts: 2 of 9 (room001) and 3 of 10 (room002), mostly too high. Run time 22.3 min and 12.9 min.
-- "wall socket" gave 5 instead of 3 in room002 and 2 instead of 3 in room001 (ground truth 3 and 1).
+- "wall socket" gave 5 instead of 3 in room002 and 2 instead of 1 in room001 (ground truth 3 and 1).
+
+## 28-11-2026
+
+- Error analysis of the three largest count errors ("door" and "light switch" in room001, "window" in room002), with results in `architecture/method-1-sam3.md`, Section 5.
+- Main result: most extra IDs are objects of the right type that are not assets of the room, for example windows of the houses across the street and wardrobe doors.
+- Decision 28: the next experiments focus on fire extinguishers, which have fewer variations and are a key asset in the problem analysis.
+- New test videos room003 to room008 with 9 fire extinguishers and hand counts.
+- Added method 2, YOLOE (`code/methods/yoloe_video.py`), with the same output files as SAM 3.
+- exp019 to exp033: YOLOE and SAM 3 on room003 to room008. Results in `results/fire-extinguisher-yoloe-vs-sam3.md`.
+- Neither method had false detections or missed extinguishers. YOLOE counts some extinguishers twice and SAM 3 gives one ID to several extinguishers.
+- YOLOE is 4 to 5 times faster than SAM 3 but misses close views. Recommendation: record each extinguisher completely, with a height below about 60 % of the image.
