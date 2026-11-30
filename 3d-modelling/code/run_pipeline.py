@@ -30,6 +30,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 METHODS = {
     "sam3": ["conda", "run", "--no-capture-output", "-n", "sam3",
              "python", os.path.join(ROOT, "code", "methods", "sam3_video.py")],
+    # Python of the env is called directly: "conda run -n yoloe" used the python of the active env (sam3)
+    "yoloe": [os.path.join(os.path.dirname(os.path.dirname(os.environ.get("CONDA_EXE", "/home/vladi/miniconda3/bin/conda"))),
+                           "envs", "yoloe", "bin", "python"),
+              os.path.join(ROOT, "code", "methods", "yoloe_video.py")],
 }
 
 
