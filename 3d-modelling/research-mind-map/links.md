@@ -90,3 +90,14 @@ https://na.mipmap3d.com/blogs/how-to-create-a-3d-reconstruction-of-a-room-and-sh
 
 ## 3D Reconstruction and Room Planning - A Leap in Design - Tensorway article
 https://www.tensorway.com/post/3d-reconstruction-room-planning
+
+# Robotics club presentation on Gaussian spatting
+Splat-Nav (IEEE T-RO 2025): chengine.github.io/splatnav
+RoboSplat (RSS 2025): yangsizhe.github.io/robosplat
+GaussGym (arXiv 2025, preprint): escontrela.me/gauss_gym
+SplatSim (2024-25): splatsim.github.io
+Gaussian Splatting SLAM / MonoGS (CVPR 2024): rmurai.co.uk/projects/GaussianSplattingSLAM
+LangSplat (CVPR 2024): langsplat.github.io
+LEGS (IROS 2024): berkeleyautomation.github.io/LEGS
+NVIDIA Omniverse NuRec: docs.isaacsim.omniverse.nvidia.com
+2DGS (SIGGRAPH 2024) · 3D Gaussian Splatting, Kerbl et al. (SIGGRAPH 2023)
