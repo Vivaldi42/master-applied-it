@@ -101,3 +101,8 @@ LangSplat (CVPR 2024): langsplat.github.io
 LEGS (IROS 2024): berkeleyautomation.github.io/LEGS
 NVIDIA Omniverse NuRec: docs.isaacsim.omniverse.nvidia.com
 2DGS (SIGGRAPH 2024) · 3D Gaussian Splatting, Kerbl et al. (SIGGRAPH 2023)
+
+FROSS: Faster-than-Real-Time Online 3D Semantic Scene Graph Generation from RGB-D Images
+https://arxiv.org/pdf/2507.19993
+
+https://github.com/Howardkhh/FROSS
