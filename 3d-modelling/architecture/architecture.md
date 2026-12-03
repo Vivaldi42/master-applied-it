@@ -35,6 +35,7 @@ One command runs all steps: `code/video_to_3d.sh <room> [detection-run]`. The de
 | Sparse reconstruction | `colmap_sparse.sh` | COLMAP uses every 4th frame. It extracts SIFT features, matches all frame pairs (exhaustive matching) and computes the camera pose of each frame and a sparse 3D point cloud. Frame names are kept, so frame N in the model is frame N in `detections.csv`. The model with the most registered frames is linked as `sparse/main`. |
 | Marking and clustering | `mark_asset.py` | Marks the 3D points that belong to a detected asset and groups them into assets (Section 3). |
 | Gaussian splatting | `splat.sh` | Visual model. COLMAP removes the lens distortion, then Nerfstudio Splatfacto trains 10,000 iterations on the frames at half resolution (960 x 540 px) with the COLMAP camera poses and exports `splat.ply`. Uses the main model of the COLMAP run. |
+| Metres | `locate.py` | Optional, after a first look at the model. Finds the floor in the sparse points (RANSAC plane perpendicular to the mean camera up direction, below the cameras). Origin and x axis come from two points that the user clicks in the viewer (Shift+click), the scale from the tape distance between them (`data/<room>/reference.csv`). Output: asset centres in metres, z = height above the floor. |
 | Browser viewer | `code/viewer/make_viewer.py`, `index.html` | Copies the viewer page, the libraries (GaussianSplats3D and three.js in `code/viewer/lib/`) and the splat into one folder and writes `scene.json` (start view, asset list). The viewer draws a numbered dot at the centre of each asset after the splat and without depth test, so the dot is visible from every angle, also through walls. Nerfstudio re-centres and rescales the scene before training (`dataparser_transforms.json`), so the centres get the same transform. Until exp094 a green box and a blue centre were added to the splat as Gaussians (`splat_markers.py`); the centre was hidden inside the asset. The start view is the recorded camera of the frame with the median detection box size, looking at asset 1. |
 
 ### 2.1 Viewing the model
@@ -68,13 +69,13 @@ On the client PC:
 
 Without VS Code, an SSH tunnel gives the same result: `ssh -L 8000:127.0.0.1:8000 <user>@<server>`. The server binds to `127.0.0.1`, so it is reachable only through the tunnel and not from the network.
 
-To view another run, replace the folder name. Only one server can use a port, so a second viewer needs another port, for example 8001.
+All rooms at once: `python3 code/viewer/gallery.py` repeats the marking, the metres (if `data/<room>/reference.csv` exists) and the viewer for each room in `code/viewer/gallery.csv` with the current code. It writes a gallery folder with an overview page that links the room viewers, so one server shows all models. To view another run, replace the folder name. Only one server can use a port, so a second viewer needs another port, for example 8001.
 
 ## 3. Marking and clustering
 
 COLMAP stores for each frame which 3D point each image feature belongs to. Each detector track (SAM 3 object ID) is one asset candidate. A 3D point belongs to a track if it lies inside the central half of the track's box in at least 3 frames and in at least 70 % of the frames with a box of this track in which it is visible. The central half of the box contains less background than the full box.
 
-The points of a track are grouped by distance (single-linkage clustering, points closer than 10 % of the scene size). The largest group is the asset, which removes stray points. A track needs at least 20 points, otherwise it is dropped. The centre of an asset is the median of its points. The box spans the 5th to 95th percentile of its points in each axis.
+The points of a track are grouped by distance (single-linkage clustering, points closer than 10 % of the scene size). The largest group is the asset, which removes stray points. A track needs at least 20 points, otherwise it is dropped. An asset with fewer than 20 % of the points of the largest asset in the same video is dropped as a false detection (Section 4.4). The centre of an asset is the median of its points. The box spans the 5th to 95th percentile of its points in each axis.
 
 Until exp089 the clustering decided the count: all marked points of all tracks were clustered and each cluster was one asset. This merged the three extinguishers of room013 into one (Section 4.2). Two tracks of the same asset (a new ID after the asset left the view) are not merged yet.
 
@@ -126,16 +127,37 @@ room009: asset 1 (589 points) is the extinguisher. Asset 2 (47 points) is a smal
 
 room013: the three extinguishers stand in a row, about 1.9 model units apart. The scene is 15 model units in size, so the clustering distance of 10 % (1.5 units) merged them into one asset. With 3 % the marked points form three clusters (627, 550 and 402 points). Each cluster centre projects into a different SAM 3 box (IDs 0, 1 and 2) in all 82 frames. The full run took 416 s with the reused detection (exp043): COLMAP 272 s, splat 143 s.
 
+### 4.3 room001 (monitors)
+
+exp097 to exp100, `ASSET=monitor`, reused detection exp016. Every 4th frame (432), 408 registered. COLMAP 1,085 s (matching 270 s, mapping 805 s), splat 202 s, total 1,288 s. 2 monitors found (truth 2): tracks 0 and 3. Tracks 1 and 2 have fewer than 20 marked points and are dropped. The monitors have few 3D points (26 and 76), because a dark screen has few image features. The camera path has a jump between frames 860 and 868 (41 times the median step), not checked yet.
+
+Metres (exp101, viewer exp102): origin at a room corner at the floor, x axis along a wall, tape distance 0.99 m. Both clicked points lie within 2 cm of the detected floor. Median camera height 1.41 m. Monitor centres: (-1.69, 1.24, 0.82) m and (-0.12, 0.80, 0.32) m. The tape measurements differ by less than 10 cm for both monitors.
+
+Floaters in the splat of room001 (exp098, PSNR 23.0 dB on the training frames, room002: 27.5 dB): removing Gaussians far from the COLMAP points also removes real walls (PSNR 20.5 dB at 40 times the point spacing). Removing Gaussians with opacity below 0.1 costs 0.07 dB and is done in the viewer (exp103), but the floaters stay visible.
+
+### 4.4 False detections (step 4)
+
+| Run | Video | Registered frames | Time | Assets (truth) | Extra asset: points, SAM 3 score | Extra asset in the SAM 3 overlay |
+|---|---|---|---|---|---|---|
+| exp115 to exp118 | room015 | 129 of 129 | 846 s | 4 (3) | 36, 0.81 | small orange object on the floor |
+| exp119 to exp122 | room017 | 256 of 256 | 2,196 s | 4 (3) | 52, 0.77 | small orange object at the image edge |
+| exp123 to exp126 | room024 | 60 of 60 | 136 s | 2 (1) | 20, 0.77 | extinguisher sign on a cabinet door |
+| exp061 + exp062 | room009 | 82 of 82 | 4.8 min | 2 (1) | 56, 0.79 | small red object on the floor |
+
+All extra assets are false detections, not a second track of the same extinguisher. They have 1.8 % to 9.5 % of the points of the largest asset in the same video. Real extinguishers have at least 38 % (room017), the monitors of room001 34 %.
+
+With the 20 % rule the count is correct in all 8 videos with a 3D model: room001 (monitors), room002, room009, room013, room015, room017, room022 and room024 (marking repeated on the existing COLMAP runs).
+
 ## 5. Limitations
 
-1. Coordinates are in model units. The model has no real-world scale, no defined up direction and no reference point.
+1. Coordinates in metres need two clicked points and one tape distance per COLMAP run. A new COLMAP run of the same video needs new clicks, because each run has its own model units.
 2. The box in `assets.csv` is too large because single points around the asset are marked. The viewer does not show it. The centre is not affected.
 3. Two detector tracks of the same asset are counted as two assets. A merge rule (for example centres closer than 0.5 m) needs the real-world scale.
 4. Frames that COLMAP cannot register are lost, for example 52 of 214 frames in exp054. An asset that is visible only in these frames is not found.
 5. One asset type per run.
 6. The dot is visible through walls, so the viewer does not show whether an asset is behind a wall. The number links the dot to the table in the panel.
 7. Repeated structures (identical extinguishers, signs and doors on several floors) make COLMAP merge different places into one. Exhaustive matching makes this more likely, because it compares frames far apart in time.
-8. A false detection becomes a separate asset. The 3D step removes duplicates, not false detections.
+8. The 20 % rule drops false detections of small or flat objects. It would also drop a real asset that is seen only briefly or from far away, because it has few points. The rule was set on 8 videos.
 9. The splat is a visual model. Its geometry is not checked and surfaces far from the camera path contain artefacts.
 
 ## 6. Open steps
