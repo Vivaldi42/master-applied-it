@@ -146,5 +146,27 @@
 - room013 full run with one asset per track (exp090 to exp094): 3 extinguishers (truth 3).
 - Viewer: numbered dot per asset, always on top of the splat, instead of the green box and blue centre in the splat (decision 44).
 - room013 viewer with numbered dots (exp095) checked in the browser: one dot on each of the three extinguishers.
+- Step 3 tools: Shift+click in the viewer gives a point in model units; `code/methods/locate.py` finds the floor and converts the centres to metres from two clicked points and one tape distance (decision 45). Tested with made-up distances on room013: the three extinguisher centres lie at the same height.
+- room001 for step 3, `ASSET=monitor` (exp097 to exp100): 2 monitors (truth 2), 21.5 min, COLMAP mapping 805 s for 432 frames.
+- room001 in metres (exp101, exp102): two clicked points, tape distance 0.99 m. Both monitor positions within 10 cm of the tape measurements. Step 3 done.
+- Floaters in the room001 splat: an opacity filter in the viewer (opacity < 0.1) does not remove them visibly; a distance filter removes real walls.
+- New videos room018 to room024 (1 extinguisher each), SAM 3 detection exp104 to exp110. A minimum SAM 3 score of 0.85 does not separate false detections: real extinguishers score 0.53 to 0.98 (decision 46).
+- room022 full run (exp111 to exp114, every frame): 1 extinguisher (truth 1), 70 of 70 frames registered, 139 s in total.
+- Full runs room015, room017, room024 (exp115 to exp126): one asset too many in each. All extra assets are false detections (small orange object, extinguisher sign) with 1.8 % to 9.5 % of the points of the largest asset.
+- Step 4: assets with fewer than 20 % of the points of the largest asset are dropped (decision 47). Correct count in 8 of 8 videos with a 3D model.
+- Gallery: `code/viewer/gallery.py` rebuilds the viewers of all rooms with a splat (room001, 002, 013, 015, 017, 022, 024) and links them on one page. First run exp127 to exp142: all 7 viewers checked in the browser, switching between rooms works.
 - Visual overview (pipeline status and order of the steps) added to `code/next_steps.md`.
-- Real-world scale and the reference point (tape measurements) are still open.
+- Open: step 5 (repeated structures, room003), step 7 (test on all videos, including the 20 % rule), floaters in the splat.
+
+### Overview
+1. **Step 1, faster runs:** detection now runs alongside COLMAP and the splat, so room002 takes 433 s instead of 543 s. I tested GLOMAP but didn't make it the default because it misplaced part of the camera path in room013.
+2. **Step 2, counting:** each SAM 3 track now counts as one asset. room002 and room013 give the right counts.
+3. **Step 3, metres:** you set the reference by Shift+clicking two points and entering one tape distance. On room001 the error is under 10 cm (the target is 15 cm).
+4. **Step 4, false detections:** an asset is dropped if it has fewer than 20 % of the points of the largest asset. With that rule the count is correct in 8 of 8 videos.
+5. **Step 6, markers:** each asset is now a numbered dot that stays visible from every angle.
+6. **Gallery:** one page now links all 7 rooms. You checked them in the browser and switching between rooms works.
+7. **Still open:**
+   - step 5: repeated floors (room003),
+   - step 7: test on all videos, including checking the 20 % rule on videos it wasn't tuned on,
+   - the floating blobs in the splat.
+8. **Not committed yet:** you commit yourself. I stopped my server on port 8000. Yours on 8009 is still running.
