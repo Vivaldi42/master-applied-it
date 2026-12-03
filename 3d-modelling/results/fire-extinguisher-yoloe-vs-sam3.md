@@ -34,7 +34,7 @@ Both methods ran on six videos (room003 to room008, 9 fire extinguishers) with t
 | room008 | 88 | 49 | 56 | 7 | 0 |
 | Total | 1303 | 675 | 968 | 293 | 0 |
 
-Reference: the 968 frames with a SAM 3 box. Box height: share of the image height.
+The next two tables use the 968 frames with a SAM 3 box as reference. Box height is the share of the image height.
 
 | SAM 3 box height | Frames | YOLOE detection rate |
 |---|---|---|
@@ -74,17 +74,17 @@ Time: method step only, including model loading.
 
 ## 3. Observations
 
-1. **Thsere were no false detections.** No pictogram sign received a box. Exception: in room008 (frames 32 to 37), SAM 3 places a box where the extinguisher is hidden behind a display case.
+1. **There were no false detections.** No pictogram sign received a box. Exception: in room008 (frames 32 to 37), SAM 3 places a box where the extinguisher is hidden behind a display case.
 2. **There were no missed extinguishers.** Both methods detected each of the 9 extinguishers at least once.
-3. **YOLOE counts one extinguisher twice when its track is interrupted.** This causes all 5 extra IDs. In room007, the ID changes between two consecutive frames while the camera approaches.
-4. **YOLOE misses extinguishers that are close to the camera or cut off.** YOLOE has no box in 293 of the 968 frames in which SAM 3 has one. The detection rate falls from 89 % at a box height of 0.5 to 0.6 to 12 % at 0.9 to 1.0, and from 81 % to 37 % when the extinguisher is cut off.
+3. **YOLOE counts one extinguisher twice when its track is interrupted.** This causes all 5 extra IDs. In 4 cases, YOLOE gives no box for 1.2 to 4.4 s and the tracker starts a new ID. In room007, the ID changes between two consecutive frames while the camera approaches.
+4. **YOLOE misses extinguishers that are close to the camera or cut off.** YOLOE has no box in 293 of the 968 frames in which SAM 3 has one. In these frames, the median box height is 72 % of the image height, compared with 57 % in frames with a box from both methods. The detection rate falls from 89 % at a box height of 0.5 to 0.6 to 12 % at 0.9 to 1.0, and from 81 % to 37 % when the extinguisher is cut off.
 5. **SAM 3 keeps one ID when the camera moves to the next extinguisher.** In the two rooms with more than one extinguisher, one ID covers all of them. A duplicate ID partly compensates for this by chance.
 6. **YOLOE runs faster and needs less memory than SAM 3.** The method step takes 4 to 5 times less time and about 30 times less GPU memory.
-7. **The runs are repeatable.** The room003 runs repeat the IDs of exp019 and exp021.
+7. **The runs are repeatable.** The room003 runs give the same IDs as exp019 (YOLOE) and exp021 (SAM 3).
 
 ## 4. Conclusions
 
-1. The count error ranks SAM 3 first (absolute error 1 against 5), but the assignment of IDs does not support this. SAM 3 does not separate extinguishers in the two rooms with several.
+1. The count error ranks SAM 3 first (absolute error 1 against 5). The assignment of IDs does not support this ranking. SAM 3 counts correctly in the four rooms with one extinguisher but does not separate extinguishers in the two rooms with several.
 2. Close views cause 4 of the 5 YOLOE duplicates. When the extinguisher is close to the camera or cut off, YOLOE gives no box for 1.2 to 4.4 s. After the gap, the tracker cannot reconnect the old ID and starts a new one.
 3. The evaluation must assign IDs to objects. The count error alone hides errors that cancel out.
 
