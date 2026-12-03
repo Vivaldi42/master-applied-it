@@ -18,20 +18,18 @@ flowchart LR
     D --> M["Marking and counting<br>(step 2: one asset per track)"]
     C --> M
     C --> G["Gaussian splat"]
-    M --> R["Coordinates in metres<br>(step 3)"]
+    M --> R["Coordinates in metres"]
     G --> W["Browser viewer<br>numbered dot per asset"]
     M --> W
     R --> W
-    D -.- P4["step 4: false detections<br>(room009)"]
     C -.- P5["step 5: floors stacked<br>(room003)"]
 
     classDef ok fill:#b7e1b0,stroke:#333,color:#000
     classDef now fill:#ffe58a,stroke:#333,color:#000
     classDef bad fill:#f4b6b6,stroke:#333,color:#000
     classDef todo fill:#ddd,stroke:#333,color:#000
-    class V,F,D,C,G,W,M ok
-    class P4,P5 bad
-    class R todo
+    class V,F,D,C,G,W,M,R ok
+    class P5 bad
 ```
 
 Order of the work:
@@ -48,9 +46,9 @@ flowchart LR
     classDef ok fill:#b7e1b0,stroke:#333,color:#000
     classDef now fill:#ffe58a,stroke:#333,color:#000
     classDef todo fill:#ddd,stroke:#333,color:#000
-    class S1,S2,S6 ok
-    class S3 now
-    class S4,S5,S7 todo
+    class S1,S2,S3,S4,S6 ok
+    class S5 now
+    class S7 todo
 ```
 
 ## 1. Faster runs
@@ -73,19 +71,21 @@ Problem: the clustering distance is a share of the scene size. 5 % split one ext
 
 Problem: coordinates are in model units. The model has no scale, no defined up direction and no reference point (limitation 1).
 
-- [ ] Choose the reference point and axes in room002 (for example a room corner, floor level).
-- [ ] Take tape measurements: the position of the extinguisher and at least one known distance between two points visible in the video.
-- [ ] Decide how the user gives these points to the system (for example by clicking them in the viewer or by selecting them in two frames).
-- [ ] Transform the model to metres with the chosen origin and the floor as the xy plane.
-- [ ] Compare the computed extinguisher position with the tape measurement. Target: error at most 15 cm.
-- [ ] Show the coordinates in metres in the viewer.
+- [x] Choose the room and the reference point: room001 (monitors), room corner at the floor and a second point along a wall.
+- [x] Decide how the user gives these points to the system: Shift+click in the viewer (decision 45).
+- [x] Transform the model to metres: floor found automatically, origin and x axis from the clicked points, scale from the tape distance (`code/methods/locate.py`).
+- [x] Show the coordinates in metres in the viewer (`make_viewer.py` with a locate run).
+- [x] Click the two points, measure the distance between them with a tape and write `data/<room>/reference.csv` (room001: 0.99 m).
+- [x] Compare the computed positions with tape measurements. room001: error below 10 cm for both monitors (exp101, exp102). Target: at most 15 cm.
 
 ## 4. Reject false detections
 
 Problem: a false detection becomes a separate asset. In room009 a red object on the floor was counted as an extinguisher (limitation 8).
 
-- [ ] Choose a rule, for example a minimum number of frames or points, a minimum real size (needs step 3) or the height above the floor (needs step 3).
-- [ ] Check on room009 (truth 1) without breaking room002 and room013.
+- [x] Test a minimum SAM 3 score of 0.85 on 17 videos: rejected (decision 46). Real extinguishers score 0.53 to 0.98. Correct counts: 11 of 17 with the threshold, 12 of 17 with one asset per track (detection only, before the 3D step).
+- [x] Full runs on the videos with more tracks than extinguishers (room015, room017, room024): all extra tracks are false detections (Section 4.4).
+- [x] Rule: drop an asset with fewer than 20 % of the points of the largest asset (decision 47). Correct count in 8 of 8 videos.
+- [ ] Check the rule on videos that were not used to set it (step 7).
 
 ## 5. Repeated structures
 
@@ -100,6 +100,13 @@ Problem: the blue centre was hidden inside the extinguisher and the box was too 
 
 - [x] Choose a marker that is always visible: numbered dot per asset, always on top (decision 44).
 - [x] Check in the browser on room013 (exp095): three numbered dots on the three extinguishers.
+
+## Later: floaters in the splat
+
+Problem: room001 (exp098) has floating blobs and smeared walls. PSNR on the training frames 23.0 dB (room002: 27.5 dB). An opacity filter in the viewer did not help visibly (exp103), a distance filter removed real walls.
+
+- [ ] Add the number of iterations and the resolution as settings of `code/methods/splat.sh` (now 10,000 iterations, half resolution).
+- [ ] Train room001 with 30,000 iterations at full resolution, reusing COLMAP run exp097. Compare PSNR and the floaters in the viewer with exp098. Expected splat time: about 3 to 6 times the current 3.4 min.
 
 ## 7. Test on all accessible videos
 
