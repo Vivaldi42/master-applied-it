@@ -12,7 +12,7 @@ Design: `architecture/pipeline-design.md`. Method 1: `architecture/method-1-sam3
 
 ## Run
 
-Each room folder contains `video.mp4`, `asset-types.csv` and `ground-truth.csv`.
+Each room folder contains `video.mp4`, `asset-types.csv` and `ground-truth.csv`. `data/rooms.csv` gives a short description of each room (columns `room,description`). The room ID stays the folder and run name.
 
 ```
 conda activate sam3
