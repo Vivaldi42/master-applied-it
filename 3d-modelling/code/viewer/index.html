@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>3D model with detected assets</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #111; font-family: system-ui, sans-serif; }
+  #panel { position: absolute; top: 12px; left: 12px; z-index: 10; max-width: 340px; padding: 12px 14px;
+           background: rgba(20, 20, 20, 0.85); color: #eee; border-radius: 6px; font-size: 14px; line-height: 1.4; }
+  #panel h1 { font-size: 16px; margin: 0 0 6px; }
+  #panel table { border-collapse: collapse; margin-top: 6px; }
+  #panel td, #panel th { padding: 2px 8px 2px 0; text-align: left; }
+  #panel .note { color: #aaa; font-size: 12px; margin-top: 8px; }
+  .key { display: inline-block; width: 10px; height: 10px; margin-right: 4px; }
+</style>
+<script type="importmap">
+  { "imports": { "three": "./lib/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="panel">Loading...</div>
+<script type="module">
+import * as GaussianSplats3D from './lib/gaussian-splats-3d.module.js';
+
+// scene.json is written by code/viewer/make_viewer.py
+const scene = await (await fetch('scene.json')).json();
+
+const rows = scene.assets.map(a =>
+  `<tr><td>${a.asset}</td><td>${a.cx.toFixed(2)}, ${a.cy.toFixed(2)}, ${a.cz.toFixed(2)}</td></tr>`).join('');
+document.getElementById('panel').innerHTML = `
+  <h1>${scene.title}</h1>
+  <div><b>${scene.asset_type}</b>: ${scene.assets.length} found</div>
+  <table><tr><th>#</th><th>Centre (model units)</th></tr>${rows}</table>
+  <div class="note"><span class="key" style="background:#0f0"></span>box
+    <span class="key" style="background:#04f;margin-left:8px"></span>centre<br>
+    Left drag: rotate. Right drag: move. Wheel: zoom.<br>
+    Coordinates have no real-world scale yet.</div>`;
+
+const viewer = new GaussianSplats3D.Viewer({
+  cameraUp: scene.up,
+  initialCameraPosition: scene.camera_position,
+  initialCameraLookAt: scene.camera_look_at,
+  sharedMemoryForWorkers: false,   // works without special server headers
+  sphericalHarmonicsDegree: 2,     // view-dependent colour; the viewer supports up to degree 2
+});
+await viewer.addSplatScene(scene.splat, { showLoadingUI: true, progressiveLoad: false });
+viewer.start();
+</script>
+</body>
+</html>

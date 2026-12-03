@@ -1,0 +1,91 @@
+"""Build a browser viewer for a marked Gaussian splat.
+
+Usage:   python code/viewer/make_viewer.py <colmap-run> <splat-run> <mark-run> <splat-marked-run> <detections.csv> <out-dir>
+
+Output:  <out-dir>/index.html, lib/, scene.json and splat-marked.ply (hard link, no extra disk space).
+View:    python3 -m http.server 8000 --bind 127.0.0.1 --directory <out-dir>
+         then forward port 8000 (VS Code Ports panel) and open http://localhost:8000
+
+The start view is the camera of the video frame with the median detection box size,
+looking at the centre of asset 1. Coordinates are converted to the splat frame
+with Nerfstudio's dataparser_transforms.json.
+"""
+import csv
+import glob
+import json
+import os
+import shutil
+import sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def quat_to_matrix(w, x, y, z):
+    return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)],
+                     [2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)],
+                     [2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)]])
+
+
+def main():
+    colmap_run, splat_run, mark_run, marked_run, det_path, out_dir = sys.argv[1:7]
+    os.makedirs(out_dir)  # fails if it exists: runs are never overwritten
+
+    tf = json.load(open(glob.glob(os.path.join(splat_run, "outputs/*/splatfacto/*/dataparser_transforms.json"))[0]))
+    T, scale = np.array(tf["transform"]), tf["scale"]
+    to_splat = lambda p: scale * (T[:, :3] @ np.asarray(p, float) + T[:, 3])
+
+    assets = list(csv.DictReader(open(os.path.join(mark_run, "assets.csv"))))
+    centres = [to_splat([a["cx"], a["cy"], a["cz"]]) for a in assets]
+
+    # Camera centres of the registered frames (COLMAP: x_cam = R x_world + t, centre = -R^T t)
+    # Main model: sparse/main-txt, or for older runs the model with the most registered frames
+    model = os.path.join(colmap_run, "sparse", "main-txt")
+    if not os.path.isdir(model):
+        model = max(glob.glob(os.path.join(colmap_run, "sparse", "[0-9]*-txt")),
+                    key=lambda d: sum(l.rstrip().endswith(".jpg") for l in open(os.path.join(d, "images.txt"))))
+    cams = {}
+    for line in open(os.path.join(model, "images.txt")):
+        v = line.split()
+        if v and not line.startswith("#") and v[-1].endswith(".jpg"):
+            R = quat_to_matrix(*map(float, v[1:5]))
+            cams[int(v[-1][:-4])] = -R.T @ np.array(v[5:8], float)
+
+    # Start view: camera of the frame whose detection box has the median size among the frames in
+    # the model, looking at asset 1. A median box shows the asset and its surroundings. The camera
+    # stays at a real camera position: a position away from the camera path can be inside a wall.
+    sizes = sorted((float(r["w"]) * float(r["h"]), int(r["frame"])) for r in csv.DictReader(open(det_path))
+                   if int(r["frame"]) in cams)
+    best = sizes[len(sizes) // 2][1]
+    position = to_splat(cams[best])
+    look_at = centres[0] if centres else position + np.array([1.0, 0, 0])
+
+    for name in ("index.html", "lib"):
+        src = os.path.join(HERE, name)
+        (shutil.copytree if os.path.isdir(src) else shutil.copy)(src, os.path.join(out_dir, name))
+    src, dst = os.path.join(marked_run, "splat-marked.ply"), os.path.join(out_dir, "splat-marked.ply")
+    try:
+        os.link(src, dst)
+    except OSError:  # other file system: copy
+        shutil.copy(src, dst)
+
+    room = os.path.basename(os.path.normpath(colmap_run)).split("-")[1]
+    asset_type = next(csv.DictReader(open(det_path)))["prompt"]
+    scene = {
+        "title": f"{room}: 3D model from video",
+        "asset_type": asset_type,
+        "splat": "splat-marked.ply",
+        "up": [0, 0, 1],  # Nerfstudio orients the scene so that z points up
+        "camera_position": [round(float(c), 4) for c in position],
+        "camera_look_at": [round(float(c), 4) for c in look_at],
+        "assets": [{"asset": int(a["asset"]), "cx": float(a["cx"]), "cy": float(a["cy"]), "cz": float(a["cz"])}
+                   for a in assets],
+        "start_frame": best,
+    }
+    json.dump(scene, open(os.path.join(out_dir, "scene.json"), "w"), indent=2)
+    print(f"viewer: {out_dir} (start view from frame {best})")
+
+
+if __name__ == "__main__":
+    main()
