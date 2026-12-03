@@ -1,0 +1,3 @@
+colmap_run,name,x,y,z,distance_m
+exp097-room001-colmap-sparse,origin,-2.2742,4.0453,3.2738,
+exp097-room001-colmap-sparse,axis,-4.3711,3.7885,5.7185,0.99
