@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # COLMAP sparse reconstruction: camera pose per frame and sparse 3D points. No dense step.
 #
-# Usage:  code/methods/colmap_sparse.sh <room> <frames-dir> [every] [matcher]
+# Usage:  code/methods/colmap_sparse.sh <room> <frames-dir> [every] [matcher] [mapper]
 #   every    use every n-th frame (default 1: all frames)
 #   matcher  sequential (default): each frame with the next 20 frames
 #            exhaustive: all frame pairs, also frames far apart in time (slow for many frames)
+#   mapper   incremental (default): adds one frame at a time (COLMAP mapper)
+#            global: all camera poses at once (GLOMAP, COLMAP global_mapper), usually faster
 # Example: code/methods/colmap_sparse.sh room002 runs/exp017-room002-sam3/frames 4 exhaustive
 #
 # The frames of an earlier detection run are reused and keep their names, so frame N here
@@ -26,6 +28,7 @@ ROOM="$1"
 FRAMES="$(realpath "$2")"
 EVERY="${3:-1}"
 MATCHER="${4:-sequential}"
+MAPPER="${5:-incremental}"
 IMAGE="colmap/colmap:latest"
 GPU=0
 
@@ -48,6 +51,7 @@ fi
   echo "every n-th frame: $EVERY"
   echo "number of frames used: $(ls "$FRAMES" | wc -l)"
   echo "matcher: $MATCHER"
+  echo "mapper: $MAPPER"
   echo "colmap image: $(docker image inspect "$IMAGE" --format '{{index .RepoDigests 0}}')"
   echo "git commit: $(git -C "$ROOT" rev-parse --short HEAD)"
 } > "$RUN/inputs.txt"
@@ -83,8 +87,13 @@ else
 fi
 
 # 3. Camera poses and sparse points. COLMAP may split the frames into several models.
-step mapping mapper \
-  --database_path /work/database.db --image_path /frames --output_path /work/sparse
+if [ "$MAPPER" = global ]; then
+  step mapping global_mapper \
+    --database_path /work/database.db --image_path /frames --output_path /work/sparse
+else
+  step mapping mapper \
+    --database_path /work/database.db --image_path /frames --output_path /work/sparse
+fi
 
 # 4. Statistics and a text copy of every model (text is easy to read from Python)
 for model in "$RUN"/sparse/*/; do

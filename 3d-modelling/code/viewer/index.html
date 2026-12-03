@@ -20,6 +20,7 @@
 <body>
 <div id="panel">Loading...</div>
 <script type="module">
+import * as THREE from 'three';
 import * as GaussianSplats3D from './lib/gaussian-splats-3d.module.js';
 
 // scene.json is written by code/viewer/make_viewer.py
@@ -31,8 +32,8 @@ document.getElementById('panel').innerHTML = `
   <h1>${scene.title}</h1>
   <div><b>${scene.asset_type}</b>: ${scene.assets.length} found</div>
   <table><tr><th>#</th><th>Centre (model units)</th></tr>${rows}</table>
-  <div class="note"><span class="key" style="background:#0f0"></span>box
-    <span class="key" style="background:#04f;margin-left:8px"></span>centre<br>
+  <div class="note"><span class="key" style="background:#0ff;border-radius:50%"></span>numbered dot: centre,
+    always visible, also through walls<br>
     Left drag: rotate. Right drag: move. Wheel: zoom.<br>
     Coordinates have no real-world scale yet.</div>`;
 
@@ -44,6 +45,38 @@ const viewer = new GaussianSplats3D.Viewer({
   sphericalHarmonicsDegree: 2,     // view-dependent colour; the viewer supports up to degree 2
 });
 await viewer.addSplatScene(scene.splat, { showLoadingUI: true, progressiveLoad: false });
+
+// Numbered dot per asset centre. Drawn after the splat without depth test ("bring to front"),
+// so it is visible from every angle. Constant size on the screen.
+function dot(label) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d');
+  g.fillStyle = '#00ffff'; g.strokeStyle = '#000'; g.lineWidth = 4;
+  g.beginPath(); g.arc(32, 32, 28, 0, 2 * Math.PI); g.fill(); g.stroke();
+  g.fillStyle = '#000'; g.font = 'bold 34px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(label, 32, 34);
+  const m = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, depthWrite: false,
+                                       sizeAttenuation: false });
+  const s = new THREE.Sprite(m);
+  s.scale.set(0.04, 0.04, 1);
+  return s;
+}
+const markers = new THREE.Scene();
+for (const a of scene.assets) {
+  const s = dot(String(a.asset));
+  s.position.fromArray(a.position);
+  markers.add(s);
+}
+const renderSplat = viewer.render;
+viewer.render = function () {
+  renderSplat.call(viewer);
+  if (!viewer.splatRenderReady) return;
+  const r = viewer.renderer, autoClear = r.autoClear;
+  r.autoClear = false;
+  r.render(markers, viewer.camera);
+  r.autoClear = autoClear;
+};
 viewer.start();
 </script>
 </body>

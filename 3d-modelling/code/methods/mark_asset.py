@@ -4,13 +4,14 @@ Usage:   python code/methods/mark_asset.py <model-txt-dir> <detections.csv> <out
 Example: python code/methods/mark_asset.py runs/exp052-room002-colmap-sparse/sparse/0-txt \
              runs/exp017-room002-sam3/detect/fire_extinguisher/detections.csv runs/exp053-room002-mark
 
-Idea: COLMAP stores for every frame which 3D point each keypoint belongs to. A 3D point
-belongs to an asset if its keypoints lie inside a detection box in most frames with a
-detection in which the point is seen. The asset points are then split into spatial
-clusters: one cluster = one asset. Detector track IDs are not used.
+Idea: COLMAP stores for every frame which 3D point each keypoint belongs to. One detector
+track (obj_id) = one asset candidate. A 3D point belongs to a track if its keypoints lie inside
+the track's box in most frames with a box of that track in which the point is seen. The points
+of a track are split into spatial clusters and the largest cluster is the asset: this removes
+stray points. Tracks of the same asset (new ID after the asset left the view) are not merged yet.
 
 Output:  model.ply   all sparse points, asset points red, centre and 3D box of each asset green
-         assets.csv  one row per asset: centre and box corners in model units (no real-world scale yet)
+         assets.csv  one row per asset: centre and box corners in model units (no real-world scale yet), track ID
 """
 import csv
 import os
@@ -24,7 +25,7 @@ MIN_RATIO = 0.7     # ... and in at least this share of the detection frames tha
 SHRINK = 0.5        # use only the central part of each box (half width, half height): less background
 CLUSTER_GAP = 0.1   # points closer than this share of the scene size belong to the same cluster.
                     # 0.05 split the one extinguisher of room002 (exp054) into top and bottom.
-MIN_POINTS = 20     # smaller clusters are ignored (noise)
+MIN_POINTS = 20     # a track needs a cluster of at least this many points (smaller: noise)
 
 
 def read_images(path):
@@ -50,14 +51,14 @@ def read_points(path):
 
 
 def read_boxes(path, width, height):
-    """Return {frame: [(x0, y0, x1, y1), ...]} in pixels, shrunk around the box centre.
+    """Return {track: {frame: (x0, y0, x1, y1)}} in pixels, shrunk around the box centre.
     CSV boxes are x, y (top left), w, h relative to the image size."""
     boxes = {}
     for r in csv.DictReader(open(path)):
         x, y, w, h = (float(r[k]) for k in "xywh")
         cx, cy = (x + w / 2) * width, (y + h / 2) * height
         hw, hh = w * width * SHRINK / 2, h * height * SHRINK / 2
-        boxes.setdefault(int(r["frame"]), []).append((cx - hw, cy - hh, cx + hw, cy + hh))
+        boxes.setdefault(int(r["obj_id"]), {})[int(r["frame"])] = (cx - hw, cy - hh, cx + hw, cy + hh)
     return boxes
 
 
@@ -80,40 +81,46 @@ def main():
     points = read_points(os.path.join(model_dir, "points3D.txt"))
     boxes = read_boxes(det_path, width, height)
 
-    # 1. Per 3D point: detection frames that see it, and frames where it lies inside a box
-    seen, inside = {}, {}
-    for frame, frame_boxes in boxes.items():
-        for x, y, pid in frames.get(frame, []):  # frames outside the model are skipped
-            seen[pid] = seen.get(pid, 0) + 1
-            if any(x0 <= x <= x1 and y0 <= y <= y1 for x0, y0, x1, y1 in frame_boxes):
-                inside[pid] = inside.get(pid, 0) + 1
-    marked = [p for p, n in inside.items() if n >= MIN_INSIDE and n / seen[p] >= MIN_RATIO]
-    print(f"detection frames in model: {len(set(boxes) & set(frames))} of {len(boxes)}")
-    print(f"marked points: {len(marked)}")
-    if len(marked) < MIN_POINTS:
-        sys.exit("Too few marked points")
-
-    # 2. Split the marked points into clusters (single linkage: a chain of close points is one cluster)
     all_xyz = np.array([v[:3] for v in points.values()])
     scene = np.ptp(np.percentile(all_xyz, [5, 95], axis=0), axis=0).max()
-    xyz = np.array([points[p][:3] for p in marked])
-    labels = fcluster(linkage(xyz, "single"), CLUSTER_GAP * scene, criterion="distance")
     assets = []
-    for k in np.unique(labels):
+    for track, track_boxes in sorted(boxes.items()):
+        # 1. Per 3D point: frames with a box of this track that see it, and frames where it lies inside the box
+        seen, inside = {}, {}
+        for frame, (x0, y0, x1, y1) in track_boxes.items():
+            for x, y, pid in frames.get(frame, []):  # frames outside the model are skipped
+                seen[pid] = seen.get(pid, 0) + 1
+                if x0 <= x <= x1 and y0 <= y <= y1:
+                    inside[pid] = inside.get(pid, 0) + 1
+        marked = [p for p, n in inside.items() if n >= MIN_INSIDE and n / seen[p] >= MIN_RATIO]
+        n_frames = len(set(track_boxes) & set(frames))
+        print(f"track {track}: {n_frames} of {len(track_boxes)} frames in model, {len(marked)} marked points")
+        if len(marked) < MIN_POINTS:
+            print("  dropped: too few marked points")
+            continue
+
+        # 2. Largest cluster of the marked points (single linkage: a chain of close points is one cluster)
+        xyz = np.array([points[p][:3] for p in marked])
+        labels = fcluster(linkage(xyz, "single"), CLUSTER_GAP * scene, criterion="distance")
+        k = np.bincount(labels).argmax()
         c = xyz[labels == k]
-        if len(c) >= MIN_POINTS:
-            lo, hi = np.percentile(c, 5, axis=0), np.percentile(c, 95, axis=0)  # ignore stray points
-            assets.append((len(c), np.median(c, axis=0), lo, hi, set(np.array(marked)[labels == k])))
+        if len(c) < MIN_POINTS:
+            print("  dropped: largest cluster too small")
+            continue
+        lo, hi = np.percentile(c, 5, axis=0), np.percentile(c, 95, axis=0)  # ignore stray points
+        assets.append((len(c), np.median(c, axis=0), lo, hi, set(np.array(marked)[labels == k]), track))
     assets.sort(key=lambda a: -a[0])
-    print(f"assets (clusters with >= {MIN_POINTS} points): {len(assets)}")
-    for i, (n, centre, lo, hi, _) in enumerate(assets, 1):
-        print(f"  {i}: {n} points, centre {centre.round(3)}, box size {(hi - lo).round(3)} (model units)")
+    print(f"assets: {len(assets)}")
+    for i, (n, centre, lo, hi, _, track) in enumerate(assets, 1):
+        print(f"  {i}: track {track}, {n} points, centre {centre.round(3)}, box size {(hi - lo).round(3)} (model units)")
+    if not assets:
+        sys.exit("No assets found")
 
     # 3. Coloured point cloud: original colours, asset points red, boxes and centres green
     red = set().union(*(a[4] for a in assets)) if assets else set()
     rows = [(*v[:3], *((255, 0, 0) if p in red else v[3:])) for p, v in points.items()]
     size = scene / 200
-    for _, centre, lo, hi, _ in assets:
+    for _, centre, lo, hi, _, _ in assets:
         rows += [(*m, 0, 255, 0) for m in np.vstack([box_edges(lo, hi), box_edges(centre - size, centre + size, 10)])]
     with open(os.path.join(out_dir, "model.ply"), "w") as f:
         f.write("ply\nformat ascii 1.0\n"
@@ -124,9 +131,9 @@ def main():
 
     with open(os.path.join(out_dir, "assets.csv"), "w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["asset", "points", "cx", "cy", "cz", "x0", "y0", "z0", "x1", "y1", "z1"])
-        for i, (n, centre, lo, hi, _) in enumerate(assets, 1):
-            w.writerow([i, n, *centre.round(4), *lo.round(4), *hi.round(4)])
+        w.writerow(["asset", "points", "cx", "cy", "cz", "x0", "y0", "z0", "x1", "y1", "z1", "track"])
+        for i, (n, centre, lo, hi, _, track) in enumerate(assets, 1):
+            w.writerow([i, n, *centre.round(4), *lo.round(4), *hi.round(4), track])
 
 
 if __name__ == "__main__":

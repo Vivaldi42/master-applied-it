@@ -33,6 +33,12 @@ Currently the industry standard is Autodesk Revit BIM.
 
 **Practical objective:** Provide Heijmans with evidence to assess whether these methods can produce a reliable inventory with less collection and recording effort than the current process.
 
+**Contribution:** a modular pipeline (video, 3D model, assets located by room and floor) that also serves as a test bench to compare methods against maintenance criteria. The pipeline has a generic core (capture, reconstruction, recognition and location) that carries over to other domains and a domain layer for Heijmans (asset types, accuracy, export format). The project sets a longer research direction that another student or a follow-up project can continue. The results can also become the basis of a business after graduation.
+
+**Run time:** a shorter run time from video to 3D model, so that experiments give results faster.
+
+**Deadline:** next portfolio submission in the middle of December 2026.
+
 ## 4. Research Questions
 
 **Main research question:** 

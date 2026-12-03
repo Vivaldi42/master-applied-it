@@ -1,8 +1,9 @@
-"""Build a browser viewer for a marked Gaussian splat.
+"""Build a browser viewer for a Gaussian splat with the detected assets.
 
-Usage:   python code/viewer/make_viewer.py <colmap-run> <splat-run> <mark-run> <splat-marked-run> <detections.csv> <out-dir>
+Usage:   python code/viewer/make_viewer.py <colmap-run> <splat-run> <mark-run> <detections.csv> <out-dir>
 
-Output:  <out-dir>/index.html, lib/, scene.json and splat-marked.ply (hard link, no extra disk space).
+Output:  <out-dir>/index.html, lib/, scene.json and splat.ply (hard link, no extra disk space).
+         The viewer draws a numbered dot at the centre of each asset, always on top of the splat.
 View:    python3 -m http.server 8000 --bind 127.0.0.1 --directory <out-dir>
          then forward port 8000 (VS Code Ports panel) and open http://localhost:8000
 
@@ -29,7 +30,7 @@ def quat_to_matrix(w, x, y, z):
 
 
 def main():
-    colmap_run, splat_run, mark_run, marked_run, det_path, out_dir = sys.argv[1:7]
+    colmap_run, splat_run, mark_run, det_path, out_dir = sys.argv[1:6]
     os.makedirs(out_dir)  # fails if it exists: runs are never overwritten
 
     tf = json.load(open(glob.glob(os.path.join(splat_run, "outputs/*/splatfacto/*/dataparser_transforms.json"))[0]))
@@ -64,7 +65,7 @@ def main():
     for name in ("index.html", "lib"):
         src = os.path.join(HERE, name)
         (shutil.copytree if os.path.isdir(src) else shutil.copy)(src, os.path.join(out_dir, name))
-    src, dst = os.path.join(marked_run, "splat-marked.ply"), os.path.join(out_dir, "splat-marked.ply")
+    src, dst = os.path.join(splat_run, "export", "splat.ply"), os.path.join(out_dir, "splat.ply")
     try:
         os.link(src, dst)
     except OSError:  # other file system: copy
@@ -75,12 +76,14 @@ def main():
     scene = {
         "title": f"{room}: 3D model from video",
         "asset_type": asset_type,
-        "splat": "splat-marked.ply",
+        "splat": "splat.ply",
         "up": [0, 0, 1],  # Nerfstudio orients the scene so that z points up
         "camera_position": [round(float(c), 4) for c in position],
         "camera_look_at": [round(float(c), 4) for c in look_at],
-        "assets": [{"asset": int(a["asset"]), "cx": float(a["cx"]), "cy": float(a["cy"]), "cz": float(a["cz"])}
-                   for a in assets],
+        # cx, cy, cz: model units (COLMAP), shown in the panel. position: splat frame, for the dot.
+        "assets": [{"asset": int(a["asset"]), "cx": float(a["cx"]), "cy": float(a["cy"]), "cz": float(a["cz"]),
+                    "position": [round(float(c), 4) for c in centre]}
+                   for a, centre in zip(assets, centres)],
         "start_frame": best,
     }
     json.dump(scene, open(os.path.join(out_dir, "scene.json"), "w"), indent=2)

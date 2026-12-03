@@ -106,3 +106,11 @@ FROSS: Faster-than-Real-Time Online 3D Semantic Scene Graph Generation from RGB-
 https://arxiv.org/pdf/2507.19993
 
 https://github.com/Howardkhh/FROSS
+
+## AnySplat: Feed-forward 3D Gaussian Splatting from Unconstrained Views (ACM TOG, SIGGRAPH Asia 2025)
+Creates a Gaussian splat and the camera poses from a set of images in one network pass, without per-scene training.
+https://arxiv.org/abs/2505.23716
+
+https://city-super.github.io/anysplat/
+
+https://github.com/InternRobotics/AnySplat
