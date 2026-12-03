@@ -20,11 +20,21 @@ Feedback for observational study paper
 
 ---
 
-- No references in Abstract or in Conlusions.
+- No references in Abstract or in Conlusions. Abstract is written when the rest of the paper is finished. It's goal is to inform the reader if this is a paper they are interested in.
 
 - Everything in Conclusion should be written earlier in the paper.
 
 - Use IEEE style (e.g., in [1], in [2]).
+
+- Explain what acronyms mean in a glossary (e.g., BIM, API,...).
+
+- You can say: "Based on the limited time", "Up to the knowledge of the authors".
+
+- Be concise, use condense sentences.
+
+- No references in Abstract and Conclusion.
+
+- In general, avoid referenceing stuff that isn't in papars e.g., talks to stakeholders.
 
 ---
 
