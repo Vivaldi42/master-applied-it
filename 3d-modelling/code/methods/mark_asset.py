@@ -26,6 +26,8 @@ SHRINK = 0.5        # use only the central part of each box (half width, half he
 CLUSTER_GAP = 0.1   # points closer than this share of the scene size belong to the same cluster.
                     # 0.05 split the one extinguisher of room002 (exp054) into top and bottom.
 MIN_POINTS = 20     # a track needs a cluster of at least this many points (smaller: noise)
+MIN_SHARE = 0.2     # an asset needs at least this share of the points of the largest asset in the video.
+                    # False detections (small objects, signs) had 0.02 to 0.10, real assets at least 0.34 (decision 47).
 
 
 def read_images(path):
@@ -110,6 +112,10 @@ def main():
         lo, hi = np.percentile(c, 5, axis=0), np.percentile(c, 95, axis=0)  # ignore stray points
         assets.append((len(c), np.median(c, axis=0), lo, hi, set(np.array(marked)[labels == k]), track))
     assets.sort(key=lambda a: -a[0])
+    largest = assets[0][0] if assets else 0
+    for n, *_, track in [a for a in assets if a[0] < MIN_SHARE * largest]:
+        print(f"track {track}: dropped, {n} points < {MIN_SHARE:.0%} of the largest asset ({largest})")
+    assets = [a for a in assets if a[0] >= MIN_SHARE * largest]
     print(f"assets: {len(assets)}")
     for i, (n, centre, lo, hi, _, track) in enumerate(assets, 1):
         print(f"  {i}: track {track}, {n} points, centre {centre.round(3)}, box size {(hi - lo).round(3)} (model units)")
