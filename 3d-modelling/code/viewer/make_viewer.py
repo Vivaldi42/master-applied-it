@@ -1,6 +1,7 @@
 """Build a browser viewer for a Gaussian splat with the detected assets.
 
-Usage:   python code/viewer/make_viewer.py <colmap-run> <splat-run> <mark-run> <detections.csv> <out-dir>
+Usage:   python code/viewer/make_viewer.py <colmap-run> <splat-run> <mark-run> <detections.csv> <out-dir> [locate-run]
+         locate-run (code/methods/locate.py): show the centres and clicked points in metres
 
 Output:  <out-dir>/index.html, lib/, scene.json and splat.ply (hard link, no extra disk space).
          The viewer draws a numbered dot at the centre of each asset, always on top of the splat.
@@ -31,6 +32,7 @@ def quat_to_matrix(w, x, y, z):
 
 def main():
     colmap_run, splat_run, mark_run, det_path, out_dir = sys.argv[1:6]
+    locate_run = sys.argv[6] if len(sys.argv) > 6 else None
     os.makedirs(out_dir)  # fails if it exists: runs are never overwritten
 
     tf = json.load(open(glob.glob(os.path.join(splat_run, "outputs/*/splatfacto/*/dataparser_transforms.json"))[0]))
@@ -85,7 +87,21 @@ def main():
                     "position": [round(float(c), 4) for c in centre]}
                    for a, centre in zip(assets, centres)],
         "start_frame": best,
+        # Shift+click in the viewer: splat frame -> COLMAP model units (p = R^T (q / scale - t))
+        "splat_to_model": np.vstack([np.hstack([T[:, :3].T / scale, (-T[:, :3].T @ T[:, 3])[:, None]]),
+                                     [0, 0, 0, 1]]).round(8).tolist(),
+        "colmap_run": os.path.basename(os.path.normpath(colmap_run)),
     }
+    if locate_run:  # metres: m = s R_f (p - o)
+        f = json.load(open(os.path.join(locate_run, "frame.json")))
+        if f["colmap_run"] != scene["colmap_run"]:
+            sys.exit(f"{locate_run} belongs to {f['colmap_run']}, not {scene['colmap_run']}")
+        Rf, o, s = np.array(f["rotation"]), np.array(f["origin"]), f["scale"]
+        scene["model_to_metres"] = np.vstack([np.hstack([s * Rf, (-s * Rf @ o)[:, None]]), [0, 0, 0, 1]]).round(8).tolist()
+        metres = {r["asset"]: r for r in csv.DictReader(open(os.path.join(locate_run, "assets.csv")))}
+        for a in scene["assets"]:
+            m = metres[str(a["asset"])]
+            a["metres"] = [float(m["x_m"]), float(m["y_m"]), float(m["z_m"])]
     json.dump(scene, open(os.path.join(out_dir, "scene.json"), "w"), indent=2)
     print(f"viewer: {out_dir} (start view from frame {best})")
 

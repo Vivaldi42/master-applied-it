@@ -26,16 +26,33 @@ import * as GaussianSplats3D from './lib/gaussian-splats-3d.module.js';
 // scene.json is written by code/viewer/make_viewer.py
 const scene = await (await fetch('scene.json')).json();
 
+const metric = !!scene.model_to_metres;
+const fmt = v => v.map(c => c.toFixed(2)).join(', ');
 const rows = scene.assets.map(a =>
-  `<tr><td>${a.asset}</td><td>${a.cx.toFixed(2)}, ${a.cy.toFixed(2)}, ${a.cz.toFixed(2)}</td></tr>`).join('');
+  `<tr><td>${a.asset}</td><td>${metric ? fmt(a.metres) : fmt([a.cx, a.cy, a.cz])}</td></tr>`).join('');
 document.getElementById('panel').innerHTML = `
   <h1>${scene.title}</h1>
   <div><b>${scene.asset_type}</b>: ${scene.assets.length} found</div>
-  <table><tr><th>#</th><th>Centre (model units)</th></tr>${rows}</table>
+  <table><tr><th>#</th><th>${metric ? 'Centre x, y, z (m)' : 'Centre (model units)'}</th></tr>${rows}</table>
   <div class="note"><span class="key" style="background:#0ff;border-radius:50%"></span>numbered dot: centre,
     always visible, also through walls<br>
     Left drag: rotate. Right drag: move. Wheel: zoom.<br>
-    Coordinates have no real-world scale yet.</div>`;
+    ${metric ? 'z: height above the floor. Origin and x axis: reference points.'
+             : 'Coordinates have no real-world scale yet.'}<br>
+    Shift+click: pick a point (for reference.csv).</div>
+  <pre id="picks" style="display:none;margin:8px 0 0;font-size:11px;white-space:pre-wrap;user-select:text"></pre>`;
+
+const apply = (M, p) => [0, 1, 2].map(i => M[i][0] * p[0] + M[i][1] * p[1] + M[i][2] * p[2] + M[i][3]);
+const picks = [];
+function showPick(p) {
+  const model = apply(scene.splat_to_model, p);
+  let line = `${scene.colmap_run},point${picks.length + 1},${model.map(c => c.toFixed(4)).join(',')},`;
+  if (metric) line += `   (${fmt(apply(scene.model_to_metres, model))} m)`;
+  picks.push(line);
+  const el = document.getElementById('picks');
+  el.style.display = 'block';
+  el.textContent = 'colmap_run,name,x,y,z,distance_m\n' + picks.join('\n');
+}
 
 const viewer = new GaussianSplats3D.Viewer({
   cameraUp: scene.up,
@@ -44,7 +61,9 @@ const viewer = new GaussianSplats3D.Viewer({
   sharedMemoryForWorkers: false,   // works without special server headers
   sphericalHarmonicsDegree: 2,     // view-dependent colour; the viewer supports up to degree 2
 });
-await viewer.addSplatScene(scene.splat, { showLoadingUI: true, progressiveLoad: false });
+// Skip nearly transparent Gaussians (opacity < 0.1, alpha 26 of 255): room001 (exp098) 19 % fewer Gaussians,
+// PSNR on the training frames 23.01 -> 22.94 dB
+await viewer.addSplatScene(scene.splat, { showLoadingUI: true, progressiveLoad: false, splatAlphaRemovalThreshold: 26 });
 
 // Numbered dot per asset centre. Drawn after the splat without depth test ("bring to front"),
 // so it is visible from every angle. Constant size on the screen.
@@ -63,6 +82,24 @@ function dot(label) {
   return s;
 }
 const markers = new THREE.Scene();
+
+// Shift+click: the library has already intersected the click with the splat; repeat it and record the hit
+const clickToFocus = viewer.onMouseClick.bind(viewer);
+viewer.onMouseClick = function (mouse) {
+  if (!mouse.shiftKey) return clickToFocus(mouse);
+  const dims = new THREE.Vector2(), hits = [];
+  viewer.getRenderDimensions(dims);
+  viewer.raycaster.setFromCameraAndScreenPosition(viewer.camera, new THREE.Vector2(mouse.offsetX, mouse.offsetY), dims);
+  viewer.raycaster.intersectSplatMesh(viewer.splatMesh, hits);
+  if (!hits.length) return;
+  const p = hits[0].origin.toArray();
+  showPick(p);
+  const s = dot('P' + picks.length);
+  s.position.fromArray(p);
+  s.scale.set(0.02, 0.02, 1);
+  markers.add(s);
+  viewer.forceRenderNextFrame();
+};
 for (const a of scene.assets) {
   const s = dot(String(a.asset));
   s.position.fromArray(a.position);

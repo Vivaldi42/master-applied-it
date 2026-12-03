@@ -1,0 +1,8 @@
+room,asset,colmap_run,splat_run,detection_run
+room001,monitor,exp097-room001-colmap-sparse,exp098-room001-splat,exp016-room001-sam3
+room002,fire extinguisher,exp075-room002-colmap-sparse,exp076-room002-splat,exp074-room002-sam3
+room013,fire extinguisher,exp090-room013-colmap-sparse,exp091-room013-splat,exp043-room013-sam3
+room015,fire extinguisher,exp115-room015-colmap-sparse,exp116-room015-splat,exp047-room015-sam3
+room017,fire extinguisher,exp119-room017-colmap-sparse,exp120-room017-splat,exp051-room017-sam3
+room022,fire extinguisher,exp111-room022-colmap-sparse,exp112-room022-splat,exp108-room022-sam3
+room024,fire extinguisher,exp123-room024-colmap-sparse,exp124-room024-splat,exp110-room024-sam3
