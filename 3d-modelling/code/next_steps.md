@@ -1,6 +1,6 @@
 # Next Steps
 
-Status: 03-12-2026. Goal: a 3D model from a video in which each fire extinguisher is marked, counted once and located relative to a chosen reference point (decision 29). Accuracy target: 10 to 15 cm. Shorter run time, so that experiments give results faster (decision 41). Current system: `architecture/architecture.md`.
+Status: 04-12-2026. Goal: a 3D model from a video in which each fire extinguisher is marked, counted once and located relative to a chosen reference point (decision 29). Accuracy target: 10 to 15 cm. Shorter run time, so that experiments give results faster (decision 41). Current system: `architecture/architecture.md`.
 
 The steps are ordered so that each step uses the result of the previous one. A step is checked when its result is recorded in `architecture/architecture.md`, `decisions.md` (if a decision was made) and `activity-log.md`.
 
@@ -48,7 +48,7 @@ flowchart LR
     classDef todo fill:#ddd,stroke:#333,color:#000
     class S1,S2,S3,S4,S6 ok
     class S5 now
-    class S7 todo
+    class S7 now
 ```
 
 ## 1. Faster runs
@@ -85,7 +85,7 @@ Problem: a false detection becomes a separate asset. In room009 a red object on 
 - [x] Test a minimum SAM 3 score of 0.85 on 17 videos: rejected (decision 46). Real extinguishers score 0.53 to 0.98. Correct counts: 11 of 17 with the threshold, 12 of 17 with one asset per track (detection only, before the 3D step).
 - [x] Full runs on the videos with more tracks than extinguishers (room015, room017, room024): all extra tracks are false detections (Section 4.4).
 - [x] Rule: drop an asset with fewer than 20 % of the points of the largest asset (decision 47). Correct count in 8 of 8 videos.
-- [ ] Check the rule on videos that were not used to set it (step 7).
+- [ ] Check the rule on videos that were not used to set it. The 13 videos of step 7 had no false detection, so the rule was not tested (Section 4.5).
 
 ## 5. Repeated structures
 
@@ -105,15 +105,17 @@ Problem: the blue centre was hidden inside the extinguisher and the box was too 
 
 Problem: room001 (exp098) has floating blobs and smeared walls. PSNR on the training frames 23.0 dB (room002: 27.5 dB). An opacity filter in the viewer did not help visibly (exp103), a distance filter removed real walls.
 
-- [ ] Add the number of iterations and the resolution as settings of `code/methods/splat.sh` (now 10,000 iterations, half resolution).
-- [ ] Train room001 with 30,000 iterations at full resolution, reusing COLMAP run exp097. Compare PSNR and the floaters in the viewer with exp098. Expected splat time: about 3 to 6 times the current 3.4 min.
+- [x] Add the number of iterations and the resolution as settings of `code/methods/splat.sh` (`DOWNSCALE`, `GPU`, iterations as 3rd argument).
+- [x] Train room001 with 30,000 iterations at full resolution, reusing COLMAP run exp097 (exp143): 15.8 min, PSNR 24.8 dB (exp098: 23.0 dB, evaluated at half resolution).
+- [ ] Compare the floaters of exp143 and exp098 in the viewer.
 
 ## 7. Test on all accessible videos
 
-All rooms except room007 and room008 can be visited again. Detection runs exist for all rooms (exp016 to exp051, exp063).
+All rooms except room007 and room008 can be visited again. Detection runs exist for all rooms (exp016 to exp051, exp063, exp104 to exp110).
 
-- [ ] Run `code/video_to_3d.sh` on room004 to room006 and room010 to room017. Short videos (less than about 30 s) need `EVERY=1`.
-- [ ] Record per room: count versus truth, registered frames, run time, viewer checked.
+- [x] Run `code/video_to_3d.sh` on the 13 videos without a 3D model (room004 to room006, room010 to room012, room014, room016, room018 to room021, room023), `EVERY=1` (exp144 to exp195).
+- [x] Record per room: count versus truth, registered frames, run time (Section 4.5). Count correct in 13 of 13, all frames registered.
+- [ ] Check the dot positions of the 13 videos in the viewer (gallery).
 - [ ] Group the errors by cause and decide which steps above must be repeated.
 
 ## 8. Done

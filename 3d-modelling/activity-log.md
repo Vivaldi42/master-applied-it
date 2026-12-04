@@ -170,3 +170,13 @@
    - step 7: test on all videos, including checking the 20 % rule on videos it wasn't tuned on,
    - the floating blobs in the splat.
 8. **Not committed yet:** you commit yourself. I stopped my server on port 8000. Yours on 8009 is still running.
+
+## 04-12-2026
+
+- `code/methods/splat.sh`: settings `DOWNSCALE` (1 = full resolution) and `GPU`. Gaussians stop splitting at half of the iterations (5,000 for the default 10,000).
+- room001 splat with 30,000 iterations at full resolution (exp143, overnight on GPU 1): 15.8 min, PSNR 24.8 dB on the training frames (exp098: 23.0 dB at half resolution). Floaters not checked in the viewer yet.
+- Step 7 overnight on GPU 0 (exp144 to exp195): 13 videos without a 3D model, `EVERY=1`, existing SAM 3 detections. Count correct in 13 of 13, all frames registered, 1 h 51 min in total. No asset dropped by the 20 % rule.
+- 13 new rooms added to `code/viewer/gallery.csv`.
+- `decisions.md`: room-ID decision renumbered from 44 (duplicate) to 49. Decisions 50 to 52 added from the discussions: all frames for short videos, opacity filter instead of a distance filter, results of the 3D pipeline only in `architecture.md`.
+- Contradictions between documents removed: frame step and mapper in `architecture.md`, `code/README.md` updated to the current code, older documents (`pipeline-design.md`, `method-1-sam3.md`, `colmap.md`, `colmap.sh`) marked as outdated, replaced decisions 34, 36 and 38 marked.
+- Decision 29 now lists how it differs from `project_plan.md` (plan not updated) and notes that `research-paper.md` is outdated (to be updated later).

@@ -1,8 +1,21 @@
 room,asset,colmap_run,splat_run,detection_run
 room001,monitor,exp097-room001-colmap-sparse,exp098-room001-splat,exp016-room001-sam3
 room002,fire extinguisher,exp075-room002-colmap-sparse,exp076-room002-splat,exp074-room002-sam3
+room004,fire extinguisher,exp144-room004-colmap-sparse,exp145-room004-splat,exp025-room004-sam3
+room005,fire extinguisher,exp148-room005-colmap-sparse,exp149-room005-splat,exp027-room005-sam3
+room006,fire extinguisher,exp152-room006-colmap-sparse,exp153-room006-splat,exp029-room006-sam3
+room010,fire extinguisher,exp156-room010-colmap-sparse,exp157-room010-splat,exp037-room010-sam3
+room011,fire extinguisher,exp160-room011-colmap-sparse,exp161-room011-splat,exp039-room011-sam3
+room012,fire extinguisher,exp164-room012-colmap-sparse,exp165-room012-splat,exp041-room012-sam3
 room013,fire extinguisher,exp090-room013-colmap-sparse,exp091-room013-splat,exp043-room013-sam3
+room014,fire extinguisher,exp168-room014-colmap-sparse,exp169-room014-splat,exp045-room014-sam3
 room015,fire extinguisher,exp115-room015-colmap-sparse,exp116-room015-splat,exp047-room015-sam3
+room016,fire extinguisher,exp172-room016-colmap-sparse,exp173-room016-splat,exp049-room016-sam3
 room017,fire extinguisher,exp119-room017-colmap-sparse,exp120-room017-splat,exp051-room017-sam3
+room018,fire extinguisher,exp176-room018-colmap-sparse,exp177-room018-splat,exp104-room018-sam3
+room019,fire extinguisher,exp180-room019-colmap-sparse,exp181-room019-splat,exp105-room019-sam3
+room020,fire extinguisher,exp184-room020-colmap-sparse,exp185-room020-splat,exp106-room020-sam3
+room021,fire extinguisher,exp188-room021-colmap-sparse,exp189-room021-splat,exp107-room021-sam3
 room022,fire extinguisher,exp111-room022-colmap-sparse,exp112-room022-splat,exp108-room022-sam3
+room023,fire extinguisher,exp192-room023-colmap-sparse,exp193-room023-splat,exp109-room023-sam3
 room024,fire extinguisher,exp123-room024-colmap-sparse,exp124-room024-splat,exp110-room024-sam3

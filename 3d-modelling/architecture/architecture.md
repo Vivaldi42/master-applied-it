@@ -1,6 +1,6 @@
 # 3D Localisation of Assets
 
-Status: 03-12-2026. Tested on `room002`, `room003` and `room009`. Related: decision 29 in `decisions.md`.
+Status: 04-12-2026. Tested on 22 videos with a 3D model (Section 4). Related: decision 29 in `decisions.md`.
 
 ## 1. Purpose
 
@@ -12,7 +12,7 @@ The method creates a 3D model of a room from an RGB video and marks each detecte
 flowchart LR
     V[/"Video"/] --> F["Frames<br>10 fps, 1920 px"]
     F --> D["Detection<br>SAM 3 or YOLOE"]
-    F --> S["Every 4th frame"]
+    F --> S["Every n-th frame<br>EVERY, default 4"]
     S --> C["Sparse reconstruction<br>COLMAP"]
     D --> B[/"Boxes per frame"/]
     C --> P[/"Camera poses<br>3D points"/]
@@ -32,9 +32,9 @@ One command runs all steps: `code/video_to_3d.sh <room> [detection-run]`. The de
 |---|---|---|
 | Frames | `run_pipeline.py` | FFmpeg extracts 10 frames per second at 1920 x 1080 px. |
 | Detection | `sam3_video.py`, `yoloe_video.py` | Box per frame for each detected object: `detections.csv` (frame, ID, x, y, w, h). |
-| Sparse reconstruction | `colmap_sparse.sh` | COLMAP uses every 4th frame. It extracts SIFT features, matches all frame pairs (exhaustive matching) and computes the camera pose of each frame and a sparse 3D point cloud. Frame names are kept, so frame N in the model is frame N in `detections.csv`. The model with the most registered frames is linked as `sparse/main`. |
+| Sparse reconstruction | `colmap_sparse.sh` | COLMAP uses every n-th frame (`EVERY`, default 4; 1 for videos shorter than about 30 s, decision 50). It extracts SIFT features, matches all frame pairs (exhaustive matching) and computes the camera pose of each frame and a sparse 3D point cloud. Frame names are kept, so frame N in the model is frame N in `detections.csv`. The model with the most registered frames is linked as `sparse/main`. The incremental mapper is the default; `MAPPER=global` selects GLOMAP (decision 42). |
 | Marking and clustering | `mark_asset.py` | Marks the 3D points that belong to a detected asset and groups them into assets (Section 3). |
-| Gaussian splatting | `splat.sh` | Visual model. COLMAP removes the lens distortion, then Nerfstudio Splatfacto trains 10,000 iterations on the frames at half resolution (960 x 540 px) with the COLMAP camera poses and exports `splat.ply`. Uses the main model of the COLMAP run. |
+| Gaussian splatting | `splat.sh` | Visual model. COLMAP removes the lens distortion, then Nerfstudio Splatfacto trains 10,000 iterations on the frames at half resolution (960 x 540 px) by default (settings `DOWNSCALE` and iterations, decision 48) with the COLMAP camera poses and exports `splat.ply`. Uses the main model of the COLMAP run. |
 | Metres | `locate.py` | Optional, after a first look at the model. Finds the floor in the sparse points (RANSAC plane perpendicular to the mean camera up direction, below the cameras). Origin and x axis come from two points that the user clicks in the viewer (Shift+click), the scale from the tape distance between them (`data/<room>/reference.csv`). Output: asset centres in metres, z = height above the floor. |
 | Browser viewer | `code/viewer/make_viewer.py`, `index.html` | Copies the viewer page, the libraries (GaussianSplats3D and three.js in `code/viewer/lib/`) and the splat into one folder and writes `scene.json` (start view, asset list). The viewer draws a numbered dot at the centre of each asset after the splat and without depth test, so the dot is visible from every angle, also through walls. Nerfstudio re-centres and rescales the scene before training (`dataparser_transforms.json`), so the centres get the same transform. Until exp094 a green box and a blue centre were added to the splat as Gaussians (`splat_markers.py`); the centre was hidden inside the asset. The start view is the recorded camera of the frame with the median detection box size, looking at asset 1. |
 
@@ -135,6 +135,8 @@ Metres (exp101, viewer exp102): origin at a room corner at the floor, x axis alo
 
 Floaters in the splat of room001 (exp098, PSNR 23.0 dB on the training frames, room002: 27.5 dB): removing Gaussians far from the COLMAP points also removes real walls (PSNR 20.5 dB at 40 times the point spacing). Removing Gaussians with opacity below 0.1 costs 0.07 dB and is done in the viewer (exp103), but the floaters stay visible.
 
+Longer training (exp143, reusing COLMAP run exp097): 30,000 iterations at full resolution instead of 10,000 at half resolution, splitting stops at 15,000 instead of 5,000. Training 922 s instead of about 200 s, 819,972 Gaussians (203 MB). `ns-eval` on the training frames: PSNR 24.8 dB (exp098: 23.0 dB), SSIM 0.87, LPIPS 0.32. The evaluation of exp143 uses full-resolution frames and that of exp098 half-resolution frames, so the two values are not directly comparable. The floaters in the viewer are not checked yet.
+
 ### 4.4 False detections (step 4)
 
 | Run | Video | Registered frames | Time | Assets (truth) | Extra asset: points, SAM 3 score | Extra asset in the SAM 3 overlay |
@@ -148,6 +150,28 @@ All extra assets are false detections, not a second track of the same extinguish
 
 With the 20 % rule the count is correct in all 8 videos with a 3D model: room001 (monitors), room002, room009, room013, room015, room017, room022 and room024 (marking repeated on the existing COLMAP runs).
 
+### 4.5 Test on the other videos (step 7)
+
+13 videos without a 3D model, run one after another with `EVERY=1` and the existing SAM 3 detections (exp144 to exp195, total 1 h 51 min). All videos are shorter than 23 s.
+
+| Room | Frames registered | Run time | Assets (truth) |
+|---|---|---|---|
+| room004 | 225 of 225 | 329 s | 2 (2) |
+| room005 | 111 of 111 | 626 s | 1 (1) |
+| room006 | 117 of 117 | 519 s | 1 (1) |
+| room010 | 131 of 131 | 696 s | 2 (2) |
+| room011 | 170 of 170 | 957 s | 3 (3) |
+| room012 | 104 of 104 | 699 s | 3 (3) |
+| room014 | 118 of 118 | 567 s | 3 (3) |
+| room016 | 154 of 154 | 1,062 s | 3 (3) |
+| room018 | 94 of 94 | 347 s | 1 (1) |
+| room019 | 108 of 108 | 298 s | 1 (1) |
+| room020 | 99 of 99 | 298 s | 1 (1) |
+| room021 | 43 of 43 | 126 s | 1 (1) |
+| room023 | 60 of 60 | 138 s | 1 (1) |
+
+The count is correct in 13 of 13 videos. COLMAP registered all frames in one model in every video. SAM 3 gave exactly one track per extinguisher in all 13 videos, so the 20 % rule dropped no asset and is not tested by these videos. The smallest real extinguisher has 28 % of the points of the largest in its video (room004: 491 of 1,738 points), close to the 20 % limit. The positions of the dots are not yet checked in the viewer.
+
 ## 5. Limitations
 
 1. Coordinates in metres need two clicked points and one tape distance per COLMAP run. A new COLMAP run of the same video needs new clicks, because each run has its own model units.
@@ -157,10 +181,13 @@ With the 20 % rule the count is correct in all 8 videos with a 3D model: room001
 5. One asset type per run.
 6. The dot is visible through walls, so the viewer does not show whether an asset is behind a wall. The number links the dot to the table in the panel.
 7. Repeated structures (identical extinguishers, signs and doors on several floors) make COLMAP merge different places into one. Exhaustive matching makes this more likely, because it compares frames far apart in time.
-8. The 20 % rule drops false detections of small or flat objects. It would also drop a real asset that is seen only briefly or from far away, because it has few points. The rule was set on 8 videos.
+8. The 20 % rule drops false detections of small or flat objects. It would also drop a real asset that is seen only briefly or from far away, because it has few points. The rule was set on 8 videos. In 13 further videos the smallest real extinguisher had 28 % of the points of the largest (room004).
 9. The splat is a visual model. Its geometry is not checked and surfaces far from the camera path contain artefacts.
 
 ## 6. Open steps
 
-1. Scale, up direction and reference point from tape measurements.
-2. Test on the other videos with fire extinguishers.
+1. Check the dot positions of the 13 new videos in the viewer (Section 4.5).
+2. Test the 20 % rule on a video with a false detection that was not used to set it.
+3. Repeated structures (room003, limitation 7).
+
+python3 -m http.server 8009 --bind 127.0.0.1 --directory runs/exp142-all-gallery
