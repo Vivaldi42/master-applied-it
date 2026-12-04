@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Paused method: COLMAP sparse and dense reconstruction.
+# Paused method: COLMAP sparse and dense reconstruction (exp001). Replaced by colmap_sparse.sh (decision 30).
 #
 # Usage:  code/methods/colmap.sh <run-dir>
 # Input:  <run-dir>/frames/*.jpg

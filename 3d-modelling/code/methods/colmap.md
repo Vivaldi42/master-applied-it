@@ -1,5 +1,7 @@
 # COLMAP reconstruction (stage 2)
 
+Outdated: describes the paused dense reconstruction of exp001 (`colmap.sh`). The current reconstruction is sparse only (`colmap_sparse.sh`, decision 30), see `architecture/architecture.md`.
+
 This document describes the COLMAP reconstruction stage, the settings used in run `exp001-room001-colmap-sam3` and the results of that run. The commands are in `colmap.sh` in this folder.
 
 ## 1. Purpose

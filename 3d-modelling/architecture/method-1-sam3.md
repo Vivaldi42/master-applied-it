@@ -1,6 +1,6 @@
 # Method 1: SAM 3 Room Different Asset Types
 
-Status: 28-11-2026.
+Status: 28-11-2026. Describes SAM 3 as a counting method (exp001 to exp051). In the current system (`architecture.md`) SAM 3 is the detection step and the count comes from the 3D step (decision 43).
 
 ## 1. Overview
 

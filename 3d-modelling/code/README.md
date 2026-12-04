@@ -1,16 +1,32 @@
 # Code
 
-Design: `architecture/pipeline-design.md`. Method 1: `architecture/method-1-sam3.md`.
+Current system: `architecture/architecture.md`. Open work: `next_steps.md`. The counting pipeline used until exp051 is described in `architecture/pipeline-design.md` (outdated) and `architecture/method-1-sam3.md`.
 
 ## Layout
 
 | Path | Content |
 |---|---|
-| `run_pipeline.py` | Evaluation pipeline: frames, method, evaluation |
-| `methods/sam3_video.py` | Method 1: SAM 3 detection and tracking |
-| `methods/colmap.sh`, `colmap.md` | Paused method: 3D reconstruction with COLMAP |
+| `video_to_3d.sh` | One command from video to marked splat and browser viewer |
+| `run_pipeline.py` | Frame extraction and detection (counting pipeline until exp051, now step 1 of `video_to_3d.sh`) |
+| `methods/sam3_video.py`, `methods/yoloe_video.py` | Detection and tracking with SAM 3 or YOLOE |
+| `methods/colmap_sparse.sh` | Camera poses and sparse 3D points with COLMAP |
+| `methods/splat.sh` | Gaussian splat with Nerfstudio Splatfacto |
+| `methods/mark_asset.py` | Marking of the asset points, one asset per track |
+| `methods/locate.py` | Asset centres in metres from two clicked points and a tape distance |
+| `viewer/make_viewer.py`, `viewer/index.html`, `viewer/lib/` | Browser viewer with numbered dots |
+| `viewer/gallery.py`, `viewer/gallery.csv` | Viewers of all rooms on one page |
+| `methods/colmap.sh`, `colmap.md` | Paused: dense COLMAP reconstruction of exp001 |
+| `methods/splat_markers.py` | Unused since exp094: markers as Gaussians in the splat |
 
-## Run
+## 3D pipeline
+
+```
+code/video_to_3d.sh room002
+```
+
+Settings and viewing: Section 2 of `architecture/architecture.md`.
+
+## Counting pipeline (until exp051)
 
 Each room folder contains `video.mp4`, `asset-types.csv` and `ground-truth.csv`. `data/rooms.csv` gives a short description of each room (columns `room,description`). The room ID stays the folder and run name.
 

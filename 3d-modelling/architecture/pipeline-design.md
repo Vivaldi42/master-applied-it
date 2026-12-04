@@ -1,6 +1,6 @@
 # Pipeline Design
 
-Status: 26-11-2026.
+Status: 26-11-2026. Outdated: describes the counting pipeline used until exp051. The current system is described in `architecture.md` (decision 29).
 
 ## 1. Overview
 
