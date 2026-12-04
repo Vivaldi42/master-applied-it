@@ -16,7 +16,6 @@ Current system: `architecture/architecture.md`. Open work: `next_steps.md`. The 
 | `viewer/make_viewer.py`, `viewer/index.html`, `viewer/lib/` | Browser viewer with numbered dots |
 | `viewer/gallery.py`, `viewer/gallery.csv` | Viewers of all rooms on one page |
 | `methods/colmap.sh`, `colmap.md` | Paused: dense COLMAP reconstruction of exp001 |
-| `methods/splat_markers.py` | Unused since exp094: markers as Gaussians in the splat |
 
 ## 3D pipeline
 

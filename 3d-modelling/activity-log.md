@@ -180,3 +180,5 @@
 - `decisions.md`: room-ID decision renumbered from 44 (duplicate) to 49. Decisions 50 to 52 added from the discussions: all frames for short videos, opacity filter instead of a distance filter, results of the 3D pipeline only in `architecture.md`.
 - Contradictions between documents removed: frame step and mapper in `architecture.md`, `code/README.md` updated to the current code, older documents (`pipeline-design.md`, `method-1-sam3.md`, `colmap.md`, `colmap.sh`) marked as outdated, replaced decisions 34, 36 and 38 marked.
 - Decision 29 now lists how it differs from `project_plan.md` (plan not updated) and notes that `research-paper.md` is outdated (to be updated later).
+- Removed `code/methods/splat_markers.py` (unused since decision 44) and the generated `research-paper/research-paper.pdf`. Night logs moved to `runs/exp143-room001-splat/night.log` and `runs/step7-night-exp144-to-exp195.log`.
+- Removed `code/methods/splat_markers.py` (unused since decision 44). Night logs moved to `runs/exp143-room001-splat/night.log` and `runs/step7-night-exp144-to-exp195.log`.
