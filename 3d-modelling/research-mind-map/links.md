@@ -114,3 +114,6 @@ https://arxiv.org/abs/2505.23716
 https://city-super.github.io/anysplat/
 
 https://github.com/InternRobotics/AnySplat
+
+## Hydra: A Real-time Spatial Perception System for 3D Scene Graph Construction and Optimization
+https://arxiv.org/abs/2201.13360
