@@ -81,24 +81,38 @@ flowchart LR
 
 The same walk is recorded once with each device, one device after the other.
 
-| Rule | Reason |
-|---|---|
-| One clip per device; stop only at the end of the walk | One clip per walk (A1) |
-| Start and end at the same point, for example the stairs | Loop closure corrects drift (decision 53) |
-| Walk slowly, about half the normal speed; turn slowly | Less motion blur; small changes between frames help COLMAP and SAM 3 |
-| Enter every room and corridor; turn once inside each room | Every asset must be seen at least once |
-| Keep the ceiling in view regularly | Lights and ventilation are on the ceiling |
-| Do not cover the lens with a hand or a finger | Covered frames have no pose |
-| Before the walk: note the number of fire extinguishers, emergency exits, lights and ventilation outlets on paper; photograph the evacuation plan | Ground truth for the counts (C4) |
-| Film when few people are present, or ask them first | Faces end up in the frames |
+**Before the walk**
 
-| Device | Settings | During the walk | After the walk |
-|---|---|---|---|
-| Samsung Galaxy S25 | Rear main camera, landscape, 1080p, 30 fps, video stabilisation off | Hold at chest height, tilted slightly upward | Copy the MP4 over USB |
-| Insta360 X6 | 360° video mode, 30 fps | Hold the selfie stick above the head, camera vertical | Copy the files from the microSD card. The `.insv` file holds the two raw fisheye images (3840 × 3840 each); the `.lrv` file is a low-resolution preview. Download the clip into the Insta360 app (Album), then "Export to Phone" > "Save settings": 360° (not flat), 4K. Copy the MP4 from the phone to the PC over USB (decision 70) |
-| Ray-Ban Meta glasses | Default video | Look around slowly; turn the head toward the ceiling in each room | Transfer through the Meta AI app; check the clip length (3 or 5 minutes) |
+1. Charge all three devices and check the free storage.
+2. Ask for permission to film on the floor. Film when few people are present, because faces end up in the frames.
+3. Count by hand on paper, per floor: fire extinguishers, emergency exits, ceiling lights, ventilation outlets and room doors (not cupboard doors). This is the ground truth for the counts (C4).
+4. Photograph the evacuation plan of the floor.
+5. Choose a start point, for example the stairs. Each walk starts and ends there; loop closure corrects drift (decision 53).
 
-The S25 settings match the 24 videos in `data/`, which are all landscape, 30 fps and 4K; the pipeline reduces the frames to 1920 px, so 1080p loses no detail. The clip limits of the glasses (3 or 5 minutes) and the S25 (possibly 10 minutes) are not verified with the manufacturers. If the floor walk is longer, the glasses video covers part of the floor.
+**Device settings**
+
+| Device | Settings | Holding |
+|---|---|---|
+| Samsung Galaxy S25 | Rear main camera, landscape, 1080p, 30 fps, video stabilisation off | Chest height, tilted slightly upward |
+| Insta360 X6 | 360° video mode, 30 fps | Selfie stick above the head, camera vertical |
+| Ray-Ban Meta glasses | Default video | Turn the head toward the ceiling in each room |
+
+**During the walk**
+
+6. Record one clip per device (A1). Stop only at the start point.
+7. Walk at about half the normal speed and turn slowly. This reduces motion blur and helps COLMAP and SAM 3.
+8. Enter every room and corridor; turn once inside each room.
+9. Keep the ceiling in view regularly; lights and ventilation outlets are on the ceiling.
+10. Do not cover the lens with a hand or a finger; covered frames have no pose.
+11. The glasses stop after 3 or 5 minutes (not verified with the manufacturer). On a longer walk the glasses clip covers part of the floor.
+
+**After the walk**
+
+12. S25: copy the MP4 to the PC over USB.
+13. Insta360 X6: download the clip into the Insta360 app (Album), then "Export to Phone" > "Save settings": 360° (not flat), 4K. Copy the MP4 from the phone to the PC over USB (decision 70). The `.insv` files on the microSD card hold the raw fisheye images and cannot be used directly.
+14. Glasses: transfer the clip through the Meta AI app and check its length.
+15. Store each clip as `data/<device>/videoNNN/video.mp4`.
+16. In the same folder, add `ground-truth.csv` (columns `prompt,count`) with the hand count of step 3 and `asset-types.csv` with the asset types to detect.
 
 ## 6. Later steps
 
