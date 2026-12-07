@@ -64,9 +64,9 @@ flowchart LR
 | 1 Frames | FFmpeg; 360° frames rendered as overlapping perspective views (COLMAP panorama example) | `video_to_3d.sh`; 360° new | Phone video tested; 360° not built |
 | 2 Camera poses | COLMAP sparse | `colmap_sparse.sh` | Tested on 22 room videos |
 | 3 Detection | SAM 3, one process per asset type | `sam3_video.py` | Tested on 22 room videos |
-| 4 Asset positions | Centre of the 3D points of each track | `mark_asset.py` | Tested on 22 room videos |
+| 4 Asset positions | Centre of the 3D points of each track | `mark_asset.py`, `layout_assets.py` | Tested on 22 room videos; points in the outline frame tested on room001 (exp283) |
 | 5 Floor outline | MoGe-2 depth fused with the COLMAP poses, rectilinear outline | `layout_shell.py`, `layout_outline.py` | Tested on room001 only |
-| 6 Viewer | Outline, one point per asset, photo on click, count list | `room.html` | Outline only |
+| 6 Viewer | Room scan, outline, one point per asset, photo on click, count list | `room.html` | Works on room001 (exp283), glasses (exp312) and 360° (exp313) |
 
 ## 5. Experiments
 
@@ -76,6 +76,29 @@ flowchart LR
 | E2 | Insta360 X6, same walk | 360° frames into COLMAP | Share of frames with a pose; counts |
 | E3 | Ray-Ban Meta, same walk | Glasses video | Same as E2 |
 | E4 | All three devices, university floor | Comparison with OpenSpace | Count F1 (C4), time (C5), A1 to A11 met or not |
+
+### 5.1 Capture instructions
+
+The same walk is recorded once with each device, one device after the other.
+
+| Rule | Reason |
+|---|---|
+| One clip per device; stop only at the end of the walk | One clip per walk (A1) |
+| Start and end at the same point, for example the stairs | Loop closure corrects drift (decision 53) |
+| Walk slowly, about half the normal speed; turn slowly | Less motion blur; small changes between frames help COLMAP and SAM 3 |
+| Enter every room and corridor; turn once inside each room | Every asset must be seen at least once |
+| Keep the ceiling in view regularly | Lights and ventilation are on the ceiling |
+| Do not cover the lens with a hand or a finger | Covered frames have no pose |
+| Before the walk: note the number of fire extinguishers, emergency exits, lights and ventilation outlets on paper; photograph the evacuation plan | Ground truth for the counts (C4) |
+| Film when few people are present, or ask them first | Faces end up in the frames |
+
+| Device | Settings | During the walk | After the walk |
+|---|---|---|---|
+| Samsung Galaxy S25 | Rear main camera, landscape, 1080p, 30 fps, video stabilisation off | Hold at chest height, tilted slightly upward | Copy the MP4 over USB |
+| Insta360 X6 | 360° video mode, 30 fps | Hold the selfie stick above the head, camera vertical | Copy the files from the microSD card. The `.insv` file holds the two raw fisheye images (3840 × 3840 each); the `.lrv` file is a low-resolution preview. Download the clip into the Insta360 app (Album), then "Export to Phone" > "Save settings": 360° (not flat), 4K. Copy the MP4 from the phone to the PC over USB (decision 70) |
+| Ray-Ban Meta glasses | Default video | Look around slowly; turn the head toward the ceiling in each room | Transfer through the Meta AI app; check the clip length (3 or 5 minutes) |
+
+The S25 settings match the 24 videos in `data/`, which are all landscape, 30 fps and 4K; the pipeline reduces the frames to 1920 px, so 1080p loses no detail. The clip limits of the glasses (3 or 5 minutes) and the S25 (possibly 10 minutes) are not verified with the manufacturers. If the floor walk is longer, the glasses video covers part of the floor.
 
 ## 6. Later steps
 
