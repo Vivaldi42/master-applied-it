@@ -182,3 +182,31 @@
 - Decision 29 now lists how it differs from `project_plan.md` (plan not updated) and notes that `research-paper.md` is outdated (to be updated later).
 - Removed `code/methods/splat_markers.py` (unused since decision 44) and the generated `research-paper/research-paper.pdf`. Night logs moved to `runs/exp143-room001-splat/night.log` and `runs/step7-night-exp144-to-exp195.log`.
 - Removed `code/methods/splat_markers.py` (unused since decision 44). Night logs moved to `runs/exp143-room001-splat/night.log` and `runs/step7-night-exp144-to-exp195.log`.
+
+## 05-12-2026
+
+- Stakeholder feedback after the browser demo: capture a whole floor; abstract model with walls, rooms and asset boxes with a photo; small storage. Recorded in `architecture/abstract-model-floor.md` Section 3.
+- Licences of reconstruction and layout models checked in LICENSE files and Hugging Face model cards. Non-commercial models excluded (decision 54).
+- Wall lines from the room001 COLMAP sparse points (exp097): 3 wall segments only, because blank walls have no feature points.
+- Storage of the room001 models: splat 195 MB, sparse points 2.1 MB, mockup JSON 1.9 kB, 10 photos 0.16 MB.
+- `code/methods/layout_shell.py`: COLMAP poses and MoGe-2 metric depth per frame, fused point cloud, floor and ceiling. exp281 (102 frames, 18 s): ceiling 2.26 m, 23 frames skipped (scale differs by more than 25 %).
+- `code/methods/layout_outline.py`: main wall direction, occupancy of wall points, rectilinear outline. exp282: closed outline, 10 walls, 17.3 m². Shape checked in the viewer: correct, but the sloped roof parts at the room ends are not modelled.
+- Roof slopes from plane fits and height profiles: not reliable (floor drops 0.2 m along the room, some walls doubled). The slope step in `layout_outline.py` is unvalidated.
+
+## 07-12-2026
+
+- OpenSpace capabilities and hosting: cloud service on AWS with regional storage; no on-premises option found (`architecture/abstract-model-floor.md` Section 2).
+- MVP scope and reuse (decisions 58 to 60): counts per floor, SAM 3 and COLMAP reused, 360° input in the MVP.
+- Folder structure (decision 61): the separate `abstract-model/` folder was removed. The layout scripts moved to `code/methods/`, `room.html` to `code/viewer/` and the architecture document to `architecture/`. Decisions and log entries merged into the shared files. `code/README.md` lists the new files.
+- Layout scripts renamed: `room_shell.py` to `layout_shell.py` and `room_layout.py` to `layout_outline.py`. New run folders end in `-layout-shell` and `-layout-outline`; exp281 and exp282 keep their names. `layout_outline.py` re-run on exp281 after the move: same result as exp282 (10 walls, 17.3 m²).
+- Architecture document renamed to `architecture/abstract-model-floor.md`.
+- Review of the requirements in `abstract-model-floor.md`:
+  - Rooms removed from the MVP output (decision 62).
+  - Accuracy relaxed to relative positions without real-world scale (decision 63).
+  - Input is one walk in one clip, as the stakeholders recommend (decision 64).
+  - Requirements renumbered A1 to A11, each with the background requirement it refines (decision 65). A10: three devices (decision 66). A11: processing time per device.
+  - Assets shown as one point with a photo; boxes later (decision 68).
+- Design (Section 4: six steps) and experiments E1 to E4 (Section 5) drafted (decision 67). Storage target, comparison method with OpenSpace and the OpenSpace sources are postponed until experiment results exist.
+- MoGe-3 checked: released 18-08-2026, MIT licence, finer detail, needs FlexGEMM. MoGe-2 kept; MoGe-3 listed in Section 6 "Later steps" (decision 69).
+- Capture plan: first test walk with the Samsung S25 in the student house (E1, 2 to 3 minutes, back to the start point, hand count of the four asset types), then the Insta360 X6 and the Ray-Ban Meta on the same walk.
+- Archived proposals document removed (`architecture/archive/`); the licences of the excluded models moved to decision 54.
