@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Abstract floor model</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #eef0f2; font-family: system-ui, sans-serif; }
+  #panel { position: absolute; top: 12px; left: 12px; width: 300px; max-height: calc(100% - 24px); overflow-y: auto;
+           background: rgba(255,255,255,0.95); border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+           font-size: 13px; line-height: 1.45; }
+  #panel section { padding: 10px 12px; border-bottom: 1px solid #e3e3e3; }
+  #panel h1 { font-size: 15px; margin: 0 0 2px; }
+  #panel h2 { font-size: 12px; margin: 0 0 6px; text-transform: uppercase; color: #666; letter-spacing: 0.04em; }
+  .muted { color: #777; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+  .type { display: flex; align-items: center; gap: 4px; margin: 3px 0; cursor: pointer; user-select: none; }
+  .type .n { margin-left: auto; font-weight: 600; }
+  .type.off { opacity: 0.35; }
+  .items { margin: 0 0 4px 22px; }
+  .item { cursor: pointer; color: #245; padding: 1px 4px; border-radius: 3px; }
+  .item:hover, .item.sel { background: #e4eefb; }
+  #photo img { width: 100%; border-radius: 4px; margin-top: 6px; display: block; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; }
+  button { font: inherit; padding: 3px 9px; border: 1px solid #bbb; background: #fff; border-radius: 4px; cursor: pointer; }
+  button.on { background: #245; color: #fff; border-color: #245; }
+  input[type=range] { width: 100%; }
+  #help { position: absolute; right: 12px; bottom: 10px; font-size: 12px; color: #666; }
+</style>
+<script type="importmap">
+  { "imports": { "three": "./lib/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="panel"></div>
+<div id="help">Drag: rotate · Wheel: zoom · Right drag: pan · Click a point: photo</div>
+<script type="module">
+import * as THREE from 'three';
+import * as GaussianSplats3D from './lib/gaussian-splats-3d.module.js';
+
+// room.json: layout_shell.py + layout_outline.py + layout_assets.py (metres, z up, floor at z = 0).
+// cloud.bin (optional): coloured point cloud, int16 x y z in cm + uint8 r g b per point.
+const room = await (await fetch('room.json')).json();
+const H = room.ceiling;
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(devicePixelRatio);
+renderer.setSize(innerWidth, innerHeight);
+renderer.localClippingEnabled = true;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xeef0f2);
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.05, 500);
+camera.up.set(0, 0, 1);
+scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+const sun = new THREE.DirectionalLight(0xffffff, 0.6);
+sun.position.set(3, -5, 10);
+scene.add(sun);
+
+// Section cut: everything above this height is hidden, so the room can be seen from above.
+const cut = new THREE.Plane(new THREE.Vector3(0, 0, -1), H - 0.3);
+const clip = [cut];
+
+// Floor and outline.
+const xs = room.polygon.map(p => p[0]), ys = room.polygon.map(p => p[1]);
+const [minX, maxX, minY, maxY] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+const floor = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(room.polygon.map(p => new THREE.Vector2(...p)))),
+  new THREE.MeshBasicMaterial({ color: 0xd9d4ca, side: THREE.DoubleSide }));
+floor.position.z = -0.01;
+scene.add(floor);
+const outlinePts = [...room.polygon, room.polygon[0]].map(p => new THREE.Vector3(p[0], p[1], 0.005));
+scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(outlinePts), new THREE.LineBasicMaterial({ color: 0x333333 })));
+
+// Walls: translucent slabs from the floor to the ceiling.
+const walls = new THREE.Group();
+const wallMat = new THREE.MeshLambertMaterial({ color: 0xbfc5cc, transparent: true, opacity: 0.35, clippingPlanes: clip,
+                                                depthWrite: false, side: THREE.DoubleSide });
+const edgeMat = new THREE.LineBasicMaterial({ color: 0x556070, clippingPlanes: clip });
+for (const w of room.walls) {
+  const [x0, y0] = w.start, [x1, y1] = w.end;
+  const geo = new THREE.BoxGeometry(Math.hypot(x1 - x0, y1 - y0), 0.08, H);
+  const m = new THREE.Mesh(geo, wallMat);
+  m.position.set((x0 + x1) / 2, (y0 + y1) / 2, H / 2);
+  m.rotation.z = Math.atan2(y1 - y0, x1 - x0);
+  const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo), edgeMat);
+  e.position.copy(m.position); e.rotation.copy(m.rotation);
+  walls.add(m, e);
+}
+scene.add(walls);
+
+// Point cloud of the room (if present).
+let cloud = null;
+if (room.cloud) {
+  const buf = await (await fetch(room.cloud.file)).arrayBuffer();
+  const n = buf.byteLength / 9, dv = new DataView(buf);
+  const pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    for (let k = 0; k < 3; k++) {
+      pos[3 * i + k] = dv.getInt16(9 * i + 2 * k, true) / 100;
+      col[3 * i + k] = dv.getUint8(9 * i + 6 + k) / 255;
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  cloud = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.06, vertexColors: true, clippingPlanes: clip }));
+  scene.add(cloud);
+}
+
+// Camera path of the video.
+const path = new THREE.Line(new THREE.BufferGeometry().setFromPoints(room.camera_path.map(p => new THREE.Vector3(...p))),
+                            new THREE.LineBasicMaterial({ color: 0xcc0000, transparent: true, opacity: 0.6 }));
+path.visible = false;
+scene.add(path);
+
+// Assets: sphere, stem to the floor and a label that is always visible.
+const palette = ['#d62728', '#1f77b4', '#2ca02c', '#ff7f0e', '#9467bd', '#8c564b', '#e377c2', '#17becf', '#bcbd22', '#7f7f7f'];
+const types = Object.keys(room.counts || {});
+const colourOf = t => palette[types.indexOf(t) % palette.length];
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+function label(text, colour) {
+  const c = document.createElement('canvas'), x = c.getContext('2d'), fs = 40;
+  x.font = `600 ${fs}px system-ui, sans-serif`;
+  c.width = Math.ceil(x.measureText(text).width) + 28; c.height = fs + 20;
+  x.font = `600 ${fs}px system-ui, sans-serif`;
+  x.fillStyle = 'rgba(255,255,255,0.92)'; x.strokeStyle = colour; x.lineWidth = 5;
+  x.beginPath(); x.roundRect(3, 3, c.width - 6, c.height - 6, 12); x.fill(); x.stroke();
+  x.fillStyle = '#222'; x.textBaseline = 'middle'; x.fillText(text, 14, c.height / 2 + 1);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
+  s.renderOrder = 10;
+  s.userData.aspect = c.width / c.height;
+  return s;
+}
+const markers = [];
+for (const a of room.assets || []) {
+  const g = new THREE.Group(), col = colourOf(a.type);
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.1, 24, 16), new THREE.MeshLambertMaterial({ color: col, emissive: col, emissiveIntensity: 0.25 }));
+  ball.position.set(...a.position);
+  ball.userData = a;
+  const z = a.position[2];
+  const stem = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(a.position[0], a.position[1], 0),
+                              new THREE.Vector3(...a.position)]), new THREE.LineDashedMaterial({ color: col, dashSize: 0.05, gapSize: 0.04 }));
+  stem.computeLineDistances();
+  const foot = new THREE.Mesh(new THREE.RingGeometry(0.06, 0.1, 24), new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide }));
+  foot.position.set(a.position[0], a.position[1], 0.01);
+  const lab = label(`${cap(a.type)} ${a.id}`, col);
+  lab.position.set(a.position[0], a.position[1], z + 0.28);
+  g.add(ball, stem, foot, lab);
+  g.userData = { asset: a, ball, lab };
+  scene.add(g);
+  markers.push(g);
+}
+
+// Panel.
+const panel = document.getElementById('panel');
+const total = Object.values(room.counts || {}).reduce((s, n) => s + n, 0);
+panel.innerHTML = `
+<section><h1>Abstract floor model</h1>
+  <div class="muted">${total} assets · floor ${room.floor_area_m2 ?? '?'} m² · ceiling ${H.toFixed(2)} m</div></section>
+<section><h2>Assets</h2><div id="list"></div></section>
+<section><h2>View</h2>
+  <div class="row"><button id="v3d" class="on">3D</button><button id="vtop">Top view</button>
+  <button id="tcloud" class="${cloud ? 'on' : ''}" ${cloud ? '' : 'disabled'}>Room scan</button>
+  <button id="tsplat" ${room.splat ? '' : 'disabled'}>Photo (splat)</button>
+  <button id="twalls" class="on">Walls</button><button id="tlabels" class="on">Labels</button><button id="tpath">Walk</button></div>
+  <div style="margin-top:8px">Cut height <span id="cutv"></span>
+  <input id="cut" type="range" min="0.3" max="${(H + 0.3).toFixed(2)}" step="0.05" value="${(H - 0.3).toFixed(2)}"></div></section>
+<section id="photo"><span class="muted">Click an asset in the list or in the model to see its photo.</span></section>`;
+const list = document.getElementById('list');
+for (const t of types) {
+  const items = markers.filter(m => m.userData.asset.type === t);
+  const row = document.createElement('div');
+  row.className = 'type' + (items.length ? '' : ' off');
+  row.innerHTML = `<span class="dot" style="background:${colourOf(t)}"></span>${cap(t)}<span class="n">${room.counts[t]}</span>`;
+  row.title = 'Click: show or hide this type';
+  const sub = document.createElement('div');
+  sub.className = 'items';
+  for (const m of items) {
+    const it = document.createElement('div');
+    it.className = 'item';
+    it.textContent = `${cap(t)} ${m.userData.asset.id}`;
+    it.onclick = () => select(m, true);
+    m.userData.item = it;
+    sub.appendChild(it);
+  }
+  row.onclick = () => {
+    const show = row.classList.toggle('off') === false;
+    items.forEach(m => m.visible = show);
+    sub.style.display = show ? '' : 'none';
+  };
+  list.append(row, sub);
+}
+
+// Selection: enlarge the marker, move the view to it and show its photo.
+let selected = null;
+function select(m, fly) {
+  if (selected) { selected.userData.ball.scale.setScalar(1); selected.userData.item?.classList.remove('sel'); }
+  selected = m;
+  if (!m) { document.getElementById('photo').innerHTML = '<span class="muted">Click an asset in the list or in the model to see its photo.</span>'; return; }
+  m.userData.ball.scale.setScalar(1.8);
+  m.userData.item?.classList.add('sel');
+  const a = m.userData.asset;
+  document.getElementById('photo').innerHTML = `<b><span class="dot" style="background:${colourOf(a.type)}"></span>${cap(a.type)} ${a.id}</b>
+    <div class="muted">height ${a.position[2].toFixed(2)} m · seen in ${a.frames ?? '?'} frames</div><img src="${a.photo}">`;
+  if (fly) { goal.target = new THREE.Vector3(...a.position); goal.r = Math.min(r, 4); }
+}
+
+// Orbit control with smooth moves to a goal.
+const target = new THREE.Vector3((minX + maxX) / 2, (minY + maxY) / 2, 0.5);
+let r = 1.6 * Math.max(maxX - minX, maxY - minY, 3), az = -0.9, el = 0.85, drag = 0, last = [0, 0], down = [0, 0];
+const goal = {};
+function place() {
+  if (goal.target) { target.lerp(goal.target, 0.12); if (target.distanceTo(goal.target) < 0.01) delete goal.target; }
+  if (goal.r !== undefined) { r += (goal.r - r) * 0.12; if (Math.abs(goal.r - r) < 0.01) delete goal.r; }
+  if (goal.el !== undefined) { el += (goal.el - el) * 0.12; if (Math.abs(goal.el - el) < 0.002) delete goal.el; }
+  if (goal.az !== undefined) { az += (goal.az - az) * 0.12; if (Math.abs(goal.az - az) < 0.002) delete goal.az; }
+  camera.position.set(target.x + r * Math.cos(el) * Math.cos(az), target.y + r * Math.cos(el) * Math.sin(az), target.z + r * Math.sin(el));
+  camera.lookAt(target);
+  const k = 0.035 * camera.position.distanceTo(target) ** 0.6;  // label size grows slowly with distance
+  for (const m of markers) m.userData.lab.scale.set(k * m.userData.lab.userData.aspect, k, 1);
+}
+const canvas = renderer.domElement;
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('pointerdown', e => { drag = e.button === 2 ? 2 : 1; last = down = [e.clientX, e.clientY]; });
+addEventListener('pointerup', () => drag = 0);
+addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - last[0], dy = e.clientY - last[1];
+  last = [e.clientX, e.clientY];
+  delete goal.el; delete goal.az;
+  if (drag === 1) { az -= dx * 0.005; el = Math.min(1.5707, Math.max(0.05, el + dy * 0.005)); }
+  else {
+    delete goal.target;
+    const right = new THREE.Vector3(-Math.sin(az), Math.cos(az), 0), fwd = new THREE.Vector3(Math.cos(az), Math.sin(az), 0);
+    target.addScaledVector(right, -dx * r * 0.0015).addScaledVector(fwd, dy * r * 0.0015);
+  }
+});
+canvas.addEventListener('wheel', e => { delete goal.r; r = Math.max(0.5, r * Math.exp(e.deltaY * 0.001)); }, { passive: true });
+canvas.addEventListener('click', e => {
+  if (Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4) return;
+  const ray = new THREE.Raycaster();
+  ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1), camera);
+  const hit = ray.intersectObjects(markers.filter(m => m.visible).map(m => m.userData.ball))[0];
+  select(hit ? markers.find(m => m.userData.ball === hit.object) : null, false);
+});
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+// Buttons.
+const $ = id => document.getElementById(id);
+function toggle(btn, obj) { $(btn).onclick = () => { obj.visible = !obj.visible; $(btn).classList.toggle('on', obj.visible); }; }
+if (cloud) toggle('tcloud', cloud);
+toggle('twalls', walls);
+toggle('tpath', path);
+$('tlabels').onclick = () => { const on = $('tlabels').classList.toggle('on'); markers.forEach(m => m.userData.lab.visible = on); };
+$('v3d').onclick = () => { Object.assign(goal, { el: 0.85, az: -0.9 }); $('v3d').classList.add('on'); $('vtop').classList.remove('on'); };
+$('vtop').onclick = () => { Object.assign(goal, { el: 1.5707, az: -Math.PI / 2 }); $('vtop').classList.add('on'); $('v3d').classList.remove('on'); };
+const setCut = () => { cut.constant = +$('cut').value; $('cutv').textContent = `${(+$('cut').value).toFixed(2)} m`; };
+$('cut').oninput = setCut;
+setCut();
+
+// Photorealistic view: Gaussian splat of the same video (splat.sh), moved into the room frame.
+// Loaded on first use (tens of MB). The cut height does not apply to the splat.
+let splat = null;
+$('tsplat').onclick = async () => {
+  if (!splat) {
+    $('tsplat').textContent = 'Loading...';
+    splat = new GaussianSplats3D.DropInViewer({ sharedMemoryForWorkers: false, sphericalHarmonicsDegree: 2 });
+    await splat.addSplatScene(room.splat.file, { showLoadingUI: false, progressiveLoad: false, splatAlphaRemovalThreshold: 26,
+      position: room.splat.position, rotation: room.splat.quaternion, scale: [room.splat.scale, room.splat.scale, room.splat.scale] });
+    scene.add(splat);
+    $('tsplat').textContent = 'Photo (splat)';
+  } else splat.visible = !splat.visible;
+  $('tsplat').classList.toggle('on', splat.visible);
+  if (cloud && splat.visible && cloud.visible) $('tcloud').click();
+  if (splat.visible && walls.visible) $('twalls').click();
+};
+
+renderer.setAnimationLoop(() => { place(); renderer.render(scene, camera); });
+</script>
+</body>
+</html>

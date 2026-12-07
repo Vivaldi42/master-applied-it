@@ -15,6 +15,12 @@ Current system: `architecture/architecture.md`. Open work: `next_steps.md`. The 
 | `methods/locate.py` | Asset centres in metres from two clicked points and a tape distance |
 | `viewer/make_viewer.py`, `viewer/index.html`, `viewer/lib/` | Browser viewer with numbered dots |
 | `viewer/gallery.py`, `viewer/gallery.csv` | Viewers of all rooms on one page |
+| `methods/layout_shell.py`, `methods/layout_outline.py` | Abstract model: floor, ceiling and rectilinear room outline from COLMAP poses and MoGe-2 depth (conda env `moge`) |
+| `methods/layout_assets.py` | Abstract model: one point and one photo per detected asset, counts per type, room scan `cloud.bin` |
+| `methods/layout_splat.py` | Abstract model: adds a Gaussian splat of the same video to the viewer (optional) |
+| `methods/pano_sfm.py`, `methods/pano_detect.sh` | 360° video: COLMAP poses of 12 perspective views per frame (conda env `colmap360`); SAM 3 per view direction |
+| `video_to_abstract.sh` | One command from video (normal or 360°) to the abstract model and browser viewer |
+| `viewer/room.html` | Abstract model viewer: room scan with cut height, walls, outline, asset points with label, photo and list per type, optional splat |
 | `methods/colmap.sh`, `colmap.md` | Paused: dense COLMAP reconstruction of exp001 |
 
 ## 3D pipeline
