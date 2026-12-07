@@ -66,6 +66,14 @@ Portfolio midterm review - Nico and Tom - 10.11.2026
 - Demonstrate concrete software and hardware-interfacing evidence. Develop a limited working pipeline, document how sensor data is acquired and evaluate its performance. Build the end-to-end prototype (i.e., MVP) incl. 3D model generation and object recognition and then refine it iteratively. 
 - Connect technical results to professional value and transferability. Demonstrate whether the approach can support building inventory inspections and identify which findings may be useful in other buildings, devices or maintenance contexts.
 
+Feedback Midterm Review Presentation - Nico and Firas - 20.11.2026
+- Add the usage of criteria-based decision making.
+- Explain the different families of algorithms as a brief overview.
+- Maybe SVD (Singular Value Decomposition) could be useful.
+- Add numbers to the slides.
+- On the last slide write down a takehome message/conclusion message, don't write "thank you". It should be the main message you want your audience to remember your presentation with.
+- Don't use contents slide in such a short presentation.
+
 Feedback - Edwin - 20.11.2026
 - Methodology slide: datasets, ground truth, comparing, benchmarking
 - Is the 3D model better although it takes more compute resources?
