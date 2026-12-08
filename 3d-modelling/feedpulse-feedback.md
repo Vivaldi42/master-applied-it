@@ -80,3 +80,28 @@ Feedback - Edwin - 20.11.2026
 - Maybe tweak SAM 3 for your use case?
 - Check if you can run SAM 3 on more than one asset type at once.
 - Compare SAM 3 with Yolo, maybe you can post train Yolo on assets you are looking for.
+
+Feedback - Tom and Nico - 01.12.2026
+- Every argument in the paper needs support: 
+1) context at the beginning of the paper
+2) references
+3) your own results 
+
+- Whatever you claim, needs to be substantiated. You could say "to the best of my knowledge".
+
+- In the portfolio submission focus on the progress report. It is mostly about the process itself. Contents: 
+1) context and challenges being addressed
+2) problem analysis
+3) research questions
+4) conclusions
+5) process: the biggest part of the document; based on the research questions; more concise than in the paper, i.e., methods (supported by background research and teachers' feedback) and results
+
+- Retrospective: self-reflection (for yourself and your development), evaluation (on the project)
+
+- Advise: further steps after the end of the project; not the tasks did not do in your TODO list
+
+- Reading guide - collection of all evidence descriptions
+
+- The S2 project: more chaotic problem; legal regulations.
+
+- Add also location in 3D space, not only object recognition in the image
