@@ -1,0 +1,168 @@
+scene,device,run,asset,id,photo,label
+scene001,s25,exp348-scene001-s25-layout-assets,emergency exit sign,1,photos/emergency_exit_sign-1.jpg,false_positive
+scene001,s25,exp348-scene001-s25-layout-assets,fire extinguisher,1,photos/fire_extinguisher-1.jpg,false_positive
+scene001,s25,exp348-scene001-s25-layout-assets,interior door,1,photos/interior_door-1.jpg,correct
+scene001,s25,exp348-scene001-s25-layout-assets,interior door,2,photos/interior_door-2.jpg,false_positive
+scene001,s25,exp348-scene001-s25-layout-assets,security camera,1,photos/security_camera-1.jpg,false_positive
+scene001,s25,exp348-scene001-s25-layout-assets,security camera,2,photos/security_camera-2.jpg,correct
+scene001,s25,exp348-scene001-s25-layout-assets,wall socket,1,photos/wall_socket-1.jpg,false_positive
+scene001,s25,exp348-scene001-s25-layout-assets,wall socket,2,photos/wall_socket-2.jpg,false_positive
+scene001,s25,exp348-scene001-s25-layout-assets,wall socket,3,photos/wall_socket-3.jpg,correct
+
+scene001,glasses,exp353-scene001-glasses-layout-assets,interior door,1,photos/interior_door-1.jpg,correct
+scene001,glasses,exp353-scene001-glasses-layout-assets,interior door,2,photos/interior_door-2.jpg,false_positive
+scene001,glasses,exp353-scene001-glasses-layout-assets,security camera,1,photos/security_camera-1.jpg,correct
+scene001,glasses,exp353-scene001-glasses-layout-assets,wall socket,1,photos/wall_socket-1.jpg,false_positive
+
+scene001,insta360,exp358-scene001-insta360-layout-assets,emergency exit sign,1,photos/emergency_exit_sign-1.jpg,false_positive
+scene001,insta360,exp358-scene001-insta360-layout-assets,interior door,1,photos/interior_door-1.jpg,correct
+scene001,insta360,exp358-scene001-insta360-layout-assets,interior door,2,photos/interior_door-2.jpg,false_positive
+scene001,insta360,exp358-scene001-insta360-layout-assets,interior door,3,photos/interior_door-3.jpg,false_positive
+scene001,insta360,exp358-scene001-insta360-layout-assets,interior door,4,photos/interior_door-4.jpg,false_positive
+scene001,insta360,exp358-scene001-insta360-layout-assets,interior door,5,photos/interior_door-5.jpg,duplicate
+scene001,insta360,exp358-scene001-insta360-layout-assets,interior door,6,photos/interior_door-6.jpg,false_positive
+scene001,insta360,exp358-scene001-insta360-layout-assets,interior door,7,photos/interior_door-7.jpg,false_positive
+scene001,insta360,exp358-scene001-insta360-layout-assets,security camera,1,photos/security_camera-1.jpg,correct
+scene001,insta360,exp358-scene001-insta360-layout-assets,wall socket,1,photos/wall_socket-1.jpg,false_positive
+scene001,insta360,exp358-scene001-insta360-layout-assets,wall socket,2,photos/wall_socket-2.jpg,correct
+scene001,insta360,exp358-scene001-insta360-layout-assets,wall socket,3,photos/wall_socket-3.jpg,false_positive
+scene001,insta360,exp358-scene001-insta360-layout-assets,wall socket,4,photos/wall_socket-4.jpg,false_positive
+scene001,insta360,exp358-scene001-insta360-layout-assets,wall socket,5,photos/wall_socket-5.jpg,false_positive
+
+scene002,s25,exp333-scene002-s25-layout-assets,emergency exit sign,1,photos/emergency_exit_sign-1.jpg,correct
+scene002,s25,exp333-scene002-s25-layout-assets,fire extinguisher,1,photos/fire_extinguisher-1.jpg,correct
+scene002,s25,exp333-scene002-s25-layout-assets,fire hose reel,1,photos/fire_hose_reel-1.jpg,correct
+scene002,s25,exp333-scene002-s25-layout-assets,interior door,1,photos/interior_door-1.jpg,correct
+scene002,s25,exp333-scene002-s25-layout-assets,interior door,2,photos/interior_door-2.jpg,false_positive
+scene002,s25,exp333-scene002-s25-layout-assets,interior door,3,photos/interior_door-3.jpg,false_positive
+scene002,s25,exp333-scene002-s25-layout-assets,interior door,4,photos/interior_door-4.jpg,duplicate
+scene002,s25,exp333-scene002-s25-layout-assets,interior door,5,photos/interior_door-5.jpg,correct
+scene002,s25,exp333-scene002-s25-layout-assets,wall socket,1,photos/wall_socket-1.jpg,false_positive
+
+scene002,glasses,exp338-scene002-glasses-layout-assets,emergency exit sign,1,photos/emergency_exit_sign-1.jpg,false_positive
+scene002,glasses,exp338-scene002-glasses-layout-assets,emergency exit sign,2,photos/emergency_exit_sign-2.jpg,false_positive
+scene002,glasses,exp338-scene002-glasses-layout-assets,emergency exit sign,3,photos/emergency_exit_sign-3.jpg,correct
+scene002,glasses,exp338-scene002-glasses-layout-assets,fire extinguisher,1,photos/fire_extinguisher-1.jpg,false_positive
+scene002,glasses,exp338-scene002-glasses-layout-assets,fire extinguisher,2,photos/fire_extinguisher-2.jpg,correct
+scene002,glasses,exp338-scene002-glasses-layout-assets,fire hose reel,1,photos/fire_hose_reel-1.jpg,correct
+scene002,glasses,exp338-scene002-glasses-layout-assets,interior door,1,photos/interior_door-1.jpg,false_positive
+scene002,glasses,exp338-scene002-glasses-layout-assets,interior door,2,photos/interior_door-2.jpg,false_positive
+scene002,glasses,exp338-scene002-glasses-layout-assets,interior door,3,photos/interior_door-3.jpg,false_positive
+scene002,glasses,exp338-scene002-glasses-layout-assets,interior door,4,photos/interior_door-4.jpg,false_positive
+scene002,glasses,exp338-scene002-glasses-layout-assets,interior door,5,photos/interior_door-5.jpg,false_positive
+scene002,glasses,exp338-scene002-glasses-layout-assets,light switch,1,photos/light_switch-1.jpg,correct
+scene002,glasses,exp338-scene002-glasses-layout-assets,security camera,1,photos/security_camera-1.jpg,false_positive
+scene002,glasses,exp338-scene002-glasses-layout-assets,security camera,2,photos/security_camera-2.jpg,correct
+scene002,glasses,exp338-scene002-glasses-layout-assets,wall socket,1,photos/wall_socket-1.jpg,correct
+scene002,glasses,exp338-scene002-glasses-layout-assets,wall socket,2,photos/wall_socket-2.jpg,false_positive
+scene002,glasses,exp338-scene002-glasses-layout-assets,wall socket,3,photos/wall_socket-3.jpg,false_positive
+scene002,glasses,exp338-scene002-glasses-layout-assets,wall socket,4,photos/wall_socket-4.jpg,false_positive
+
+scene002,insta360,exp343-scene002-insta360-layout-assets,emergency exit sign,1,photos/emergency_exit_sign-1.jpg,false_positive
+scene002,insta360,exp343-scene002-insta360-layout-assets,emergency exit sign,2,photos/emergency_exit_sign-2.jpg,false_positive
+scene002,insta360,exp343-scene002-insta360-layout-assets,emergency exit sign,3,photos/emergency_exit_sign-3.jpg,correct
+scene002,insta360,exp343-scene002-insta360-layout-assets,emergency exit sign,4,photos/emergency_exit_sign-4.jpg,false_positive
+scene002,insta360,exp343-scene002-insta360-layout-assets,fire extinguisher,1,photos/fire_extinguisher-1.jpg,correct
+scene002,insta360,exp343-scene002-insta360-layout-assets,fire extinguisher,2,photos/fire_extinguisher-2.jpg,false_positive
+scene002,insta360,exp343-scene002-insta360-layout-assets,fire hose reel,1,photos/fire_hose_reel-1.jpg,correct
+scene002,insta360,exp343-scene002-insta360-layout-assets,interior door,1,photos/interior_door-1.jpg,correct
+scene002,insta360,exp343-scene002-insta360-layout-assets,interior door,2,photos/interior_door-2.jpg,correct
+scene002,insta360,exp343-scene002-insta360-layout-assets,interior door,3,photos/interior_door-3.jpg,correct
+scene002,insta360,exp343-scene002-insta360-layout-assets,interior door,4,photos/interior_door-4.jpg,false_positive
+scene002,insta360,exp343-scene002-insta360-layout-assets,interior door,5,photos/interior_door-5.jpg,duplicate
+scene002,insta360,exp343-scene002-insta360-layout-assets,interior door,6,photos/interior_door-6.jpg,false_positive
+scene002,insta360,exp343-scene002-insta360-layout-assets,interior door,7,photos/interior_door-7.jpg,false_positive
+scene002,insta360,exp343-scene002-insta360-layout-assets,interior door,8,photos/interior_door-8.jpg,duplicate
+scene002,insta360,exp343-scene002-insta360-layout-assets,interior door,9,photos/interior_door-9.jpg,correct
+scene002,insta360,exp343-scene002-insta360-layout-assets,interior door,10,photos/interior_door-10.jpg,false_positive
+scene002,insta360,exp343-scene002-insta360-layout-assets,interior door,11,photos/interior_door-11.jpg,false_positive
+scene002,insta360,exp343-scene002-insta360-layout-assets,interior door,12,photos/interior_door-12.jpg,duplicate
+scene002,insta360,exp343-scene002-insta360-layout-assets,light switch,1,photos/light_switch-1.jpg,correct
+scene002,insta360,exp343-scene002-insta360-layout-assets,light switch,2,photos/light_switch-2.jpg,false_positive
+scene002,insta360,exp343-scene002-insta360-layout-assets,light switch,3,photos/light_switch-3.jpg,false_positive
+scene002,insta360,exp343-scene002-insta360-layout-assets,security camera,1,photos/security_camera-1.jpg,correct
+scene002,insta360,exp343-scene002-insta360-layout-assets,security camera,2,photos/security_camera-2.jpg,false_positive
+scene002,insta360,exp343-scene002-insta360-layout-assets,wall socket,1,photos/wall_socket-1.jpg,correct
+scene002,insta360,exp343-scene002-insta360-layout-assets,wall socket,2,photos/wall_socket-2.jpg,correct
+
+scene003,s25,exp318-scene003-s25-layout-assets,emergency exit sign,1,photos/emergency_exit_sign-1.jpg,correct
+scene003,s25,exp318-scene003-s25-layout-assets,fire extinguisher,1,photos/fire_extinguisher-1.jpg,correct
+scene003,s25,exp318-scene003-s25-layout-assets,fire hose reel,1,photos/fire_hose_reel-1.jpg,correct
+scene003,s25,exp318-scene003-s25-layout-assets,interior door,1,photos/interior_door-1.jpg,correct
+scene003,s25,exp318-scene003-s25-layout-assets,interior door,2,photos/interior_door-2.jpg,correct
+scene003,s25,exp318-scene003-s25-layout-assets,interior door,3,photos/interior_door-3.jpg,false_positive
+scene003,s25,exp318-scene003-s25-layout-assets,interior door,4,photos/interior_door-4.jpg,correct
+scene003,s25,exp318-scene003-s25-layout-assets,interior door,5,photos/interior_door-5.jpg,correct
+scene003,s25,exp318-scene003-s25-layout-assets,interior door,6,photos/interior_door-6.jpg,correct
+scene003,s25,exp318-scene003-s25-layout-assets,interior door,7,photos/interior_door-7.jpg,false_positive
+
+scene003,glasses,exp323-scene003-glasses-layout-assets,emergency exit sign,1,photos/emergency_exit_sign-1.jpg,correct
+scene003,glasses,exp323-scene003-glasses-layout-assets,fire extinguisher,1,photos/fire_extinguisher-1.jpg,correct
+scene003,glasses,exp323-scene003-glasses-layout-assets,fire hose reel,1,photos/fire_hose_reel-1.jpg,correct
+scene003,glasses,exp323-scene003-glasses-layout-assets,interior door,1,photos/interior_door-1.jpg,false_positive
+scene003,glasses,exp323-scene003-glasses-layout-assets,interior door,2,photos/interior_door-2.jpg,false_positive
+scene003,glasses,exp323-scene003-glasses-layout-assets,interior door,3,photos/interior_door-3.jpg,false_positive
+scene003,glasses,exp323-scene003-glasses-layout-assets,interior door,4,photos/interior_door-4.jpg,false_positive
+scene003,glasses,exp323-scene003-glasses-layout-assets,interior door,5,photos/interior_door-5.jpg,false_positive
+scene003,glasses,exp323-scene003-glasses-layout-assets,interior door,6,photos/interior_door-6.jpg,correct
+scene003,glasses,exp323-scene003-glasses-layout-assets,interior door,7,photos/interior_door-7.jpg,correct
+scene003,glasses,exp323-scene003-glasses-layout-assets,interior door,8,photos/interior_door-8.jpg,correct
+scene003,glasses,exp323-scene003-glasses-layout-assets,interior door,9,photos/interior_door-9.jpg,correct
+scene003,glasses,exp323-scene003-glasses-layout-assets,interior door,10,photos/interior_door-10.jpg,false_positive
+scene003,glasses,exp323-scene003-glasses-layout-assets,light switch,1,photos/light_switch-1.jpg,false_positive
+
+scene003,insta360,exp328-scene003-insta360-layout-assets,emergency exit sign,1,photos/emergency_exit_sign-1.jpg,correct
+scene003,insta360,exp328-scene003-insta360-layout-assets,emergency exit sign,2,photos/emergency_exit_sign-2.jpg,false_positive
+scene003,insta360,exp328-scene003-insta360-layout-assets,emergency exit sign,3,photos/emergency_exit_sign-3.jpg,false_positive
+scene003,insta360,exp328-scene003-insta360-layout-assets,emergency exit sign,4,photos/emergency_exit_sign-4.jpg,false_positive
+scene003,insta360,exp328-scene003-insta360-layout-assets,emergency exit sign,5,photos/emergency_exit_sign-5.jpg,false_positive
+scene003,insta360,exp328-scene003-insta360-layout-assets,emergency exit sign,6,photos/emergency_exit_sign-6.jpg,duplicate
+scene003,insta360,exp328-scene003-insta360-layout-assets,fire extinguisher,1,photos/fire_extinguisher-1.jpg,correct
+scene003,insta360,exp328-scene003-insta360-layout-assets,fire extinguisher,2,photos/fire_extinguisher-2.jpg,false_positive
+scene003,insta360,exp328-scene003-insta360-layout-assets,fire hose reel,1,photos/fire_hose_reel-1.jpg,correct
+scene003,insta360,exp328-scene003-insta360-layout-assets,interior door,1,photos/interior_door-1.jpg,correct
+scene003,insta360,exp328-scene003-insta360-layout-assets,interior door,2,photos/interior_door-2.jpg,correct
+scene003,insta360,exp328-scene003-insta360-layout-assets,interior door,3,photos/interior_door-3.jpg,false_positive
+scene003,insta360,exp328-scene003-insta360-layout-assets,interior door,4,photos/interior_door-4.jpg,false_positive
+scene003,insta360,exp328-scene003-insta360-layout-assets,interior door,5,photos/interior_door-5.jpg,false_positive
+scene003,insta360,exp328-scene003-insta360-layout-assets,interior door,6,photos/interior_door-6.jpg,false_positive
+scene003,insta360,exp328-scene003-insta360-layout-assets,interior door,7,photos/interior_door-7.jpg,correct
+scene003,insta360,exp328-scene003-insta360-layout-assets,interior door,8,photos/interior_door-8.jpg,correct
+scene003,insta360,exp328-scene003-insta360-layout-assets,interior door,9,photos/interior_door-9.jpg,duplicate
+scene003,insta360,exp328-scene003-insta360-layout-assets,interior door,10,photos/interior_door-10.jpg,correct
+scene003,insta360,exp328-scene003-insta360-layout-assets,interior door,11,photos/interior_door-11.jpg,correct
+scene003,insta360,exp328-scene003-insta360-layout-assets,interior door,12,photos/interior_door-12.jpg,duplicate
+scene003,insta360,exp328-scene003-insta360-layout-assets,interior door,13,photos/interior_door-13.jpg,duplicate
+scene003,insta360,exp328-scene003-insta360-layout-assets,interior door,14,photos/interior_door-14.jpg,false_positive
+scene003,insta360,exp328-scene003-insta360-layout-assets,interior door,15,photos/interior_door-15.jpg,false_positive
+scene003,insta360,exp328-scene003-insta360-layout-assets,interior door,16,photos/interior_door-16.jpg,correct
+scene003,insta360,exp328-scene003-insta360-layout-assets,interior door,17,photos/interior_door-17.jpg,duplicate
+scene003,insta360,exp328-scene003-insta360-layout-assets,interior door,18,photos/interior_door-18.jpg,false_positive
+scene003,insta360,exp328-scene003-insta360-layout-assets,interior door,19,photos/interior_door-19.jpg,duplicate
+scene003,insta360,exp328-scene003-insta360-layout-assets,interior door,20,photos/interior_door-20.jpg,duplicate
+scene003,insta360,exp328-scene003-insta360-layout-assets,interior door,21,photos/interior_door-21.jpg,false_positive
+scene003,insta360,exp328-scene003-insta360-layout-assets,interior door,22,photos/interior_door-22.jpg,false_positive
+scene003,insta360,exp328-scene003-insta360-layout-assets,interior door,23,photos/interior_door-23.jpg,false_positive
+scene003,insta360,exp328-scene003-insta360-layout-assets,interior door,24,photos/interior_door-24.jpg,duplicate
+scene003,insta360,exp328-scene003-insta360-layout-assets,interior door,25,photos/interior_door-25.jpg,duplicate
+scene003,insta360,exp328-scene003-insta360-layout-assets,interior door,26,photos/interior_door-26.jpg,false_positive
+scene003,insta360,exp328-scene003-insta360-layout-assets,interior door,27,photos/interior_door-27.jpg,duplicate
+scene003,insta360,exp328-scene003-insta360-layout-assets,interior door,28,photos/interior_door-28.jpg,duplicate
+scene003,insta360,exp328-scene003-insta360-layout-assets,interior door,29,photos/interior_door-29.jpg,false_positive
+scene003,insta360,exp328-scene003-insta360-layout-assets,light switch,1,photos/light_switch-1.jpg,false_positive
+scene003,insta360,exp328-scene003-insta360-layout-assets,light switch,2,photos/light_switch-2.jpg,false_positive
+scene003,insta360,exp328-scene003-insta360-layout-assets,light switch,3,photos/light_switch-3.jpg,false_positive
+scene003,insta360,exp328-scene003-insta360-layout-assets,light switch,4,photos/light_switch-4.jpg,false_positive
+scene003,insta360,exp328-scene003-insta360-layout-assets,security camera,1,photos/security_camera-1.jpg,correct
+scene003,insta360,exp328-scene003-insta360-layout-assets,security camera,2,photos/security_camera-2.jpg,false_positive
+scene003,insta360,exp328-scene003-insta360-layout-assets,security camera,3,photos/security_camera-3.jpg,false_positive
+scene003,insta360,exp328-scene003-insta360-layout-assets,security camera,4,photos/security_camera-4.jpg,false_positive
+scene003,insta360,exp328-scene003-insta360-layout-assets,security camera,5,photos/security_camera-5.jpg,false_positive
+scene003,insta360,exp328-scene003-insta360-layout-assets,security camera,6,photos/security_camera-6.jpg,duplicate
+scene003,insta360,exp328-scene003-insta360-layout-assets,security camera,7,photos/security_camera-7.jpg,false_positive
+scene003,insta360,exp328-scene003-insta360-layout-assets,wall socket,1,photos/wall_socket-1.jpg,false_positive
+scene003,insta360,exp328-scene003-insta360-layout-assets,wall socket,2,photos/wall_socket-2.jpg,false_positive
+scene003,insta360,exp328-scene003-insta360-layout-assets,wall socket,3,photos/wall_socket-3.jpg,false_positive
+scene003,insta360,exp328-scene003-insta360-layout-assets,wall socket,4,photos/wall_socket-4.jpg,false_positive
+scene003,insta360,exp328-scene003-insta360-layout-assets,wall socket,5,photos/wall_socket-5.jpg,false_positive
+scene003,insta360,exp328-scene003-insta360-layout-assets,wall socket,6,photos/wall_socket-6.jpg,false_positive

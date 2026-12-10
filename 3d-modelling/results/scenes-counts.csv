@@ -1,0 +1,85 @@
+scene,device,variant,run,asset,ground_truth,detected,error
+scene003,s25,default,exp318-scene003-s25-layout-assets,fire extinguisher,1,1,0
+scene003,s25,default,exp318-scene003-s25-layout-assets,fire hose reel,1,1,0
+scene003,s25,default,exp318-scene003-s25-layout-assets,emergency exit sign,1,1,0
+scene003,s25,default,exp318-scene003-s25-layout-assets,security camera,1,0,-1
+scene003,s25,default,exp318-scene003-s25-layout-assets,interior door,7,7,0
+scene003,s25,default,exp318-scene003-s25-layout-assets,light switch,0,0,0
+scene003,s25,default,exp318-scene003-s25-layout-assets,wall socket,0,0,0
+scene003,glasses,default,exp323-scene003-glasses-layout-assets,fire extinguisher,1,1,0
+scene003,glasses,default,exp323-scene003-glasses-layout-assets,fire hose reel,1,1,0
+scene003,glasses,default,exp323-scene003-glasses-layout-assets,emergency exit sign,1,1,0
+scene003,glasses,default,exp323-scene003-glasses-layout-assets,security camera,1,0,-1
+scene003,glasses,default,exp323-scene003-glasses-layout-assets,interior door,7,10,3
+scene003,glasses,default,exp323-scene003-glasses-layout-assets,light switch,0,1,1
+scene003,glasses,default,exp323-scene003-glasses-layout-assets,wall socket,0,0,0
+scene003,insta360,default,exp328-scene003-insta360-layout-assets,fire extinguisher,1,2,1
+scene003,insta360,default,exp328-scene003-insta360-layout-assets,fire hose reel,1,1,0
+scene003,insta360,default,exp328-scene003-insta360-layout-assets,emergency exit sign,1,6,5
+scene003,insta360,default,exp328-scene003-insta360-layout-assets,security camera,1,7,6
+scene003,insta360,default,exp328-scene003-insta360-layout-assets,interior door,7,29,22
+scene003,insta360,default,exp328-scene003-insta360-layout-assets,light switch,0,4,4
+scene003,insta360,default,exp328-scene003-insta360-layout-assets,wall socket,0,6,6
+scene002,s25,default,exp333-scene002-s25-layout-assets,fire extinguisher,1,1,0
+scene002,s25,default,exp333-scene002-s25-layout-assets,fire hose reel,1,1,0
+scene002,s25,default,exp333-scene002-s25-layout-assets,emergency exit sign,1,1,0
+scene002,s25,default,exp333-scene002-s25-layout-assets,security camera,1,0,-1
+scene002,s25,default,exp333-scene002-s25-layout-assets,interior door,4,5,1
+scene002,s25,default,exp333-scene002-s25-layout-assets,light switch,2,0,-2
+scene002,s25,default,exp333-scene002-s25-layout-assets,wall socket,8,1,-7
+scene002,glasses,default,exp338-scene002-glasses-layout-assets,fire extinguisher,1,2,1
+scene002,glasses,default,exp338-scene002-glasses-layout-assets,fire hose reel,1,1,0
+scene002,glasses,default,exp338-scene002-glasses-layout-assets,emergency exit sign,1,3,2
+scene002,glasses,default,exp338-scene002-glasses-layout-assets,security camera,1,2,1
+scene002,glasses,default,exp338-scene002-glasses-layout-assets,interior door,4,5,1
+scene002,glasses,default,exp338-scene002-glasses-layout-assets,light switch,2,1,-1
+scene002,glasses,default,exp338-scene002-glasses-layout-assets,wall socket,8,4,-4
+scene002,insta360,default,exp343-scene002-insta360-layout-assets,fire extinguisher,1,2,1
+scene002,insta360,default,exp343-scene002-insta360-layout-assets,fire hose reel,1,1,0
+scene002,insta360,default,exp343-scene002-insta360-layout-assets,emergency exit sign,1,4,3
+scene002,insta360,default,exp343-scene002-insta360-layout-assets,security camera,1,2,1
+scene002,insta360,default,exp343-scene002-insta360-layout-assets,interior door,4,12,8
+scene002,insta360,default,exp343-scene002-insta360-layout-assets,light switch,2,3,1
+scene002,insta360,default,exp343-scene002-insta360-layout-assets,wall socket,8,2,-6
+scene001,s25,default,exp348-scene001-s25-layout-assets,fire extinguisher,0,1,1
+scene001,s25,default,exp348-scene001-s25-layout-assets,fire hose reel,0,0,0
+scene001,s25,default,exp348-scene001-s25-layout-assets,emergency exit sign,0,1,1
+scene001,s25,default,exp348-scene001-s25-layout-assets,security camera,1,2,1
+scene001,s25,default,exp348-scene001-s25-layout-assets,interior door,1,2,1
+scene001,s25,default,exp348-scene001-s25-layout-assets,light switch,0,0,0
+scene001,s25,default,exp348-scene001-s25-layout-assets,wall socket,28,3,-25
+scene001,glasses,default,exp353-scene001-glasses-layout-assets,fire extinguisher,0,0,0
+scene001,glasses,default,exp353-scene001-glasses-layout-assets,fire hose reel,0,0,0
+scene001,glasses,default,exp353-scene001-glasses-layout-assets,emergency exit sign,0,0,0
+scene001,glasses,default,exp353-scene001-glasses-layout-assets,security camera,1,1,0
+scene001,glasses,default,exp353-scene001-glasses-layout-assets,interior door,1,2,1
+scene001,glasses,default,exp353-scene001-glasses-layout-assets,light switch,0,0,0
+scene001,glasses,default,exp353-scene001-glasses-layout-assets,wall socket,28,1,-27
+scene001,insta360,default,exp358-scene001-insta360-layout-assets,fire extinguisher,0,0,0
+scene001,insta360,default,exp358-scene001-insta360-layout-assets,fire hose reel,0,0,0
+scene001,insta360,default,exp358-scene001-insta360-layout-assets,emergency exit sign,0,1,1
+scene001,insta360,default,exp358-scene001-insta360-layout-assets,security camera,1,1,0
+scene001,insta360,default,exp358-scene001-insta360-layout-assets,interior door,1,7,6
+scene001,insta360,default,exp358-scene001-insta360-layout-assets,light switch,0,0,0
+scene001,insta360,default,exp358-scene001-insta360-layout-assets,wall socket,28,5,-23
+scene003,insta360,12views,exp361-scene003-insta360-layout-assets-12views,fire extinguisher,1,3,2
+scene003,insta360,12views,exp361-scene003-insta360-layout-assets-12views,fire hose reel,1,1,0
+scene003,insta360,12views,exp361-scene003-insta360-layout-assets-12views,emergency exit sign,1,7,6
+scene003,insta360,12views,exp361-scene003-insta360-layout-assets-12views,security camera,1,10,9
+scene003,insta360,12views,exp361-scene003-insta360-layout-assets-12views,interior door,7,33,26
+scene003,insta360,12views,exp361-scene003-insta360-layout-assets-12views,light switch,0,4,4
+scene003,insta360,12views,exp361-scene003-insta360-layout-assets-12views,wall socket,0,7,7
+scene002,insta360,12views,exp364-scene002-insta360-layout-assets-12views,fire extinguisher,1,2,1
+scene002,insta360,12views,exp364-scene002-insta360-layout-assets-12views,fire hose reel,1,1,0
+scene002,insta360,12views,exp364-scene002-insta360-layout-assets-12views,emergency exit sign,1,4,3
+scene002,insta360,12views,exp364-scene002-insta360-layout-assets-12views,security camera,1,2,1
+scene002,insta360,12views,exp364-scene002-insta360-layout-assets-12views,interior door,4,15,11
+scene002,insta360,12views,exp364-scene002-insta360-layout-assets-12views,light switch,2,3,1
+scene002,insta360,12views,exp364-scene002-insta360-layout-assets-12views,wall socket,8,6,-2
+scene001,insta360,12views,exp367-scene001-insta360-layout-assets-12views,fire extinguisher,0,0,0
+scene001,insta360,12views,exp367-scene001-insta360-layout-assets-12views,fire hose reel,0,0,0
+scene001,insta360,12views,exp367-scene001-insta360-layout-assets-12views,emergency exit sign,0,1,1
+scene001,insta360,12views,exp367-scene001-insta360-layout-assets-12views,security camera,1,1,0
+scene001,insta360,12views,exp367-scene001-insta360-layout-assets-12views,interior door,1,8,7
+scene001,insta360,12views,exp367-scene001-insta360-layout-assets-12views,light switch,0,0,0
+scene001,insta360,12views,exp367-scene001-insta360-layout-assets-12views,wall socket,28,5,-23

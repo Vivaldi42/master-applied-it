@@ -1,0 +1,13 @@
+scene,device,variant,run,types,exact,ground_truth,detected,tp_upper,precision_upper,recall_upper
+scene003,s25,default,exp318-scene003-s25-layout-assets,7,6,11,10,10,1.00,0.91
+scene003,glasses,default,exp323-scene003-glasses-layout-assets,7,4,11,14,10,0.71,0.91
+scene003,insta360,default,exp328-scene003-insta360-layout-assets,7,1,11,55,11,0.20,1.00
+scene002,s25,default,exp333-scene002-s25-layout-assets,7,3,18,9,8,0.89,0.44
+scene002,glasses,default,exp338-scene002-glasses-layout-assets,7,1,18,18,13,0.72,0.72
+scene002,insta360,default,exp343-scene002-insta360-layout-assets,7,1,18,26,12,0.46,0.67
+scene001,s25,default,exp348-scene001-s25-layout-assets,7,2,30,9,5,0.56,0.17
+scene001,glasses,default,exp353-scene001-glasses-layout-assets,7,5,30,4,3,0.75,0.10
+scene001,insta360,default,exp358-scene001-insta360-layout-assets,7,4,30,14,7,0.50,0.23
+scene003,insta360,12views,exp361-scene003-insta360-layout-assets-12views,7,1,11,65,11,0.17,1.00
+scene002,insta360,12views,exp364-scene002-insta360-layout-assets-12views,7,1,18,33,16,0.48,0.89
+scene001,insta360,12views,exp367-scene001-insta360-layout-assets-12views,7,4,30,15,7,0.47,0.23
