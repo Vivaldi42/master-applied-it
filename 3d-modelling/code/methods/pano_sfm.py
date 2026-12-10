@@ -1,7 +1,7 @@
 """Camera poses from a 360° video (equirectangular MP4) with the COLMAP panorama pipeline.
 
 Usage:   python code/methods/pano_sfm.py <video.mp4> <capture-id> [--fps 10] [--mapper global|incremental] [--out <folder>]     (conda env colmap360)
-Example: python code/methods/pano_sfm.py data/insta360/video.mp4 insta360
+Example: python code/methods/pano_sfm.py data/scenes/scene001/insta360/video.mp4 scene001-insta360
 
 Steps:
   1. FFmpeg: panoramas at --fps frames per second (panos/00000.jpg, ...).

@@ -2,12 +2,13 @@
 # One command: video -> abstract model (floor outline + one point and photo per asset) -> browser viewer.
 #
 # Usage:   code/video_to_abstract.sh <video> <capture-id> <asset-types.csv> [normal|360]
-# Example: code/video_to_abstract.sh data/smart-glasses/video001/video.mp4 glasses001 data/insta360/asset-types.csv
-#          code/video_to_abstract.sh data/insta360/video002.mp4 insta360b data/insta360/asset-types.csv 360
+# Example: code/video_to_abstract.sh data/scenes/scene001/glasses/video.mp4 scene001-glasses data/scenes/scene001/asset-types.csv
+#          code/video_to_abstract.sh data/scenes/scene001/insta360/video.mp4 scene001-insta360 data/scenes/scene001/asset-types.csv 360
+# Data: data/scenes/<scene>/<device>/video.mp4, one row per video in data/scenes.csv. Run ID: <scene>-<device>.
 #
 # Steps (each step gets its own run folder with the next free number):
 #   normal video (smartphone, glasses)
-#     1. frames + detection  FFmpeg 10 fps + sam3_video.py         exp<NNN>-<id>-sam3          (GPU 1, in parallel with 2)
+#     1. frames + detection  FFmpeg 10 fps + sam3_video.py         exp<NNN>-<id>-sam3          (GPUs 0 and 1, in parallel with 2)
 #     2. poses               methods/colmap_sparse.sh, every 4th   exp<NNN>-<id>-colmap-sparse (GPU 0)
 #   360° video (equirectangular MP4)
 #     1. poses               methods/pano_sfm.py (12 views/frame)  exp<NNN>-<id>-pano-sfm      (CPU)
@@ -44,7 +45,7 @@ if [ "$MODE" = normal ]; then
   printf 'video: %s\nframes: fps 10, at most 1920 px wide\nasset types: %s\ngit commit: %s\n' \
     "$VIDEO" "$ASSETS" "$(git rev-parse --short HEAD)" > "$DET/inputs.txt"
   echo "$DET: $(ls "$DET/frames" | wc -l) frames"
-  GPUS=1 "$ENVS/sam3/bin/python" code/methods/sam3_video.py "$DET/frames" "$ASSETS" "$DET" > "$DET/run.log" 2>&1 &
+  GPUS="0 1" "$ENVS/sam3/bin/python" code/methods/sam3_video.py "$DET/frames" "$ASSETS" "$DET" > "$DET/run.log" 2>&1 &
   DET_PID=$!
   echo "##### 2. Camera poses (COLMAP, every 4th frame, exhaustive matching)"
   code/methods/colmap_sparse.sh "$ID" "$DET/frames" 4 exhaustive > /dev/null

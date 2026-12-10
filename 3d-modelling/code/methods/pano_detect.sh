@@ -3,7 +3,7 @@
 # Each view direction (pano_camera<k>) is treated as its own video, so SAM 3 can track objects over time.
 #
 # Usage:   code/methods/pano_detect.sh <pano-sfm-run> <asset-types.csv>
-# Example: code/methods/pano_detect.sh runs/exp285-insta360-pano-sfm data/insta360/asset-types.csv
+# Example: code/methods/pano_detect.sh runs/exp287-insta360-pano-sfm data/test001/asset-types.csv
 # Output:  runs/exp<NNN>-<capture>-pano-sam3/pano_camera<k>/   output of sam3_video.py per view direction
 set -euo pipefail
 cd "$(dirname "$0")/../.."

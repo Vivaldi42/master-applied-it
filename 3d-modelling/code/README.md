@@ -21,7 +21,22 @@ Current system: `architecture/architecture.md`. Open work: `next_steps.md`. The 
 | `methods/pano_sfm.py`, `methods/pano_detect.sh` | 360° video: COLMAP poses of 12 perspective views per frame (conda env `colmap360`); SAM 3 per view direction |
 | `video_to_abstract.sh` | One command from video (normal or 360°) to the abstract model and browser viewer |
 | `viewer/room.html` | Abstract model viewer: room scan with cut height, walls, outline, asset points with label, photo and list per type, optional splat |
+| `night_scenes.sh`, `night_extra.sh` | Batch runs of `video_to_abstract.sh` on all scene videos (high-priority types; 360° downward views and lower-priority types) |
+| `score_counts.py` | Counts of each `layout-assets` run against `ground-truth.csv`; upper-bound precision and recall (`results/scenes-counts.csv`, `scenes-scores.csv`) |
+| `score_manual.py` | Precision and recall from the hand-labelled points in `results/manual-check.csv` (`results/manual-scores.csv`) |
 | `methods/colmap.sh`, `colmap.md` | Paused: dense COLMAP reconstruction of exp001 |
+
+## Abstract model pipeline
+
+```
+cd /mnt/ssd/vladi/master-applied-it/3d-modelling
+code/video_to_abstract.sh data/scenes/scene001/s25/video.mp4 scene001-s25 data/scenes/asset-types.csv normal
+FPS=5 VIEWS="4 5 6 7 8 9 10 11" code/video_to_abstract.sh data/scenes/scene001/insta360/video.mp4 scene001-insta360 data/scenes/asset-types.csv 360
+python code/score_counts.py
+python code/score_manual.py
+```
+
+The script calls the conda environments `sam3`, `colmap360` and `moge` directly. Viewer: `cd runs/<expNNN>-<scene>-<device>-layout-assets && python -m http.server 18431`. Design and results: `architecture/abstract-model-floor.md`.
 
 ## 3D pipeline
 
