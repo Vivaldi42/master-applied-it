@@ -14,27 +14,29 @@ Decisions so far:
 - Earlier fire extinguisher experiments (YOLOE vs SAM 3, track-ID counting): 2-3 sentences of design rationale in Methods.
 - Research gap: the narrower candidate gap below (no training data, several asset types, consumer devices compared), derived from the reviewed studies together ([6], [9] and others), not from a comparison with one study.
 - Role of [9] Fire-ART: one of the main reference papers. The present study builds on it (per-asset precision and recall against ground truth, 360° walkthrough capture, cube-map views) but has its own research objective. No result-by-result comparison with [9].
-- Contributions (in this order): (1) a local pipeline from one walkthrough video to asset points with photos, and its measured results on three scenes and three consumer devices (leads title and abstract); (2) an evaluation pipeline (capture protocol, ground truth, per-point labelling, metrics) that can compare other methods later. Results are presented as a baseline.
+- Contributions (in this order): (1) a local pipeline from one walkthrough video to asset locations with photos of each found asset, and its measured results on three scenes and three consumer devices (leads title and abstract); (2) an evaluation pipeline (capture protocol, ground truth, per-point labelling, metrics) that can compare other methods later. Results are presented as a baseline.
 
 ## Core story (status: v2, awaiting feedback)
 
 1. Problem: asset information for existing buildings is often incomplete, so assets are recorded by hand on site.
-2. Gap: per-asset evaluations exist for one class with a professional mobile mapper [6] and for a detector fine-tuned on 360° walkthrough video [9], each with one device. No evaluation covers several asset types without training data and compares consumer capture devices.
-3. Approach: a local pipeline from one walkthrough video to asset points with photos, evaluated per asset (metrics as in [9]) on three scenes and three consumer devices with a reusable evaluation pipeline.
+2. Gap: per-asset evaluations exist for one class with a professional mobile mapper [6] and for a detector fine-tuned on 360° walkthrough video [9]; neither compares capture devices on the same space. No evaluation covers several asset types without training data and compares consumer capture devices.
+3. Approach: a local pipeline from one walkthrough video to asset locations with photos, evaluated per asset (metrics as in [9]) on three scenes and three consumer devices with a reusable evaluation pipeline.
 4. Answer: distinctive safety assets are found on all devices; small fixtures such as wall sockets are missed; the 360° camera finds the most assets with the most false detections. The evaluation pipeline can compare other detection and reconstruction methods later.
 
 ## Outline (status: v2, awaiting feedback; one bullet = one paragraph and its claim)
+
+Verified 10-12-2026 against the sources: [1] Volk (incomplete, obsolete or fragmented information; costly, mainly manual scan-to-BIM; majority of existing buildings without BIM), [2] Montas (Scan-to-BIM time-consuming, labour-intensive), [3] Abreu (cameras cheap, photogrammetry less accurate than laser scanners), [5], [6], [9], [10] (full text, see notes-gap-check.md), [8] (full text, mediaTUM copy: detecting small elements directly in point clouds "is significantly lower than in images"; sockets, switches, signs), NIST GCR 04-867 (full text), SAM 3, BoT-SORT, OpenMask3D, Open-YOLO 3D (arXiv abstracts), SpatialLM licences (Hugging Face model tags), own results (results/manual-scores.csv). Items marked UNVERIFIED are not yet backed by a source.
 
 Title: main finding + approach; after Results are fixed.
 Abstract (~250 words, written last): context, gap, approach, evaluation, main results, conclusion.
 
 I. Introduction
 - P1 Context: maintenance needs reliable asset information; for existing buildings it is incomplete or outdated [1].
-- P2 Problem: collecting it on site is manual and costly (inventory inspection, NEN 2767 [4]).
-- P3 Existing capture is costly (scan-to-BIM, laser) [1]-[3]; an inventory needs type, count, and approximate position more than geometric accuracy -> walkthrough video from consumer devices is a low-cost input.
+- P2 Problem: collecting it on site is manual and costly (inventory inspection, NEN 2767 [4]). Source for cost: NIST GCR 04-867 [new ref]: inadequate interoperability cost the US capital facilities industry $15.8 billion in 2002, two-thirds borne by owners and operators, mostly in operation and maintenance; lack of reliable as-built information "leads to a significant amount of resurveying" (Executive Summary, ES-5/ES-6). No number for the inspection effort ("days to weeks" came from the stakeholder; dropped). Claim: on-site collection is time-consuming and costly [1], [NIST]. NEN 2767 cited only for its existence (not read).
+- P3 Existing capture is costly (scan-to-BIM, laser) [1]-[3]; cameras are cheap [3] -> walkthrough video from consumer devices is a low-cost input. The present study targets an inventory: asset types, their number, and approximate positions that allow each asset to be found again (own scope, SQ1; no comparison with geometric accuracy).
 - P4 Recent pretrained models (open-vocabulary detection, SfM, monocular depth) make a video-to-inventory pipeline possible without training data; whether they give a reliable inventory is open (mixed evidence, Section II).
-- P5 Constraints of the setting that any solution must meet: local processing, commercial licences, video only. (SQ1)
-- P6 Objectives (SQ1-SQ4, declarative, not as questions) and contributions: (a) requirements and metrics for video-based asset inventory, (b) a local pipeline from one walkthrough video to an abstract model with asset points and photos, (c) an evaluation on three scenes with three consumer devices.
+- P5 Design choices of the study (scope, not claimed as requirements of practice): video as the only input, because floor plans are often incomplete or obsolete [1]; commercially licensed models; processing on local hardware, so building data stays within the organization. Only the floor-plan part is cited. (SQ1)
+- P6 One sentence pointing to the gap ("Section II shows that ..."; the gap itself is argued only in II-E), then objectives (SQ1-SQ4, declarative, not as questions) and contributions: (1) a local pipeline from one walkthrough video to asset locations with photos, with its measured results on three scenes and three consumer devices (baseline); (2) an evaluation pipeline that can compare other methods later.
 
 II. Related Work (SQ2)
 - A Asset information from captured data: assets added to 3D models from laser scans, panoramas, drones; evaluated by position accuracy, not by completeness of the inventory.
