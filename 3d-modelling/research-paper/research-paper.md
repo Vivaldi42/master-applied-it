@@ -44,10 +44,20 @@ II. Related Work (SQ2)
 - D Floor layout from video: learned layout models (e.g. SpatialLM 1.1 weights, CC BY-NC 4.0) vs depth fusion with a Manhattan outline.
 - E Research gap: per-asset evaluations exist for one class with open-vocabulary detection and a professional mobile mapper [6], and for a fine-tuned detector on 360° walkthrough video [9]; neither compares devices. Not evaluated: several asset types without training data, on local hardware, and the effect of the consumer capture device (smartphone, smart glasses, 360° camera) on the same walk.
 
-III. Methods
-- A Requirements and metrics (SQ1): scope: an inventory of asset types, their number, and approximate positions that allow each asset to be found again. Design choices (scope, not claimed as requirements of practice): video as the only input, because floor plans are often incomplete or obsolete [1]; commercially licensed models; processing on local hardware, so building data stays within the organization. Table of requirements (input, output, local, licence, devices, time) and the metric for each.
-- B Pipeline (SQ3): overview figure; steps frames -> camera poses -> detection -> asset location -> floor outline -> viewer; for each step the method and why (e.g. rays through box centres, merge in 3D, global mapper for 360°).
-- C Evaluation design (SQ4): scenes, devices, capture protocol, asset types, ground truth; labelling of every point (correct, duplicate, false positive); precision, recall, pose coverage, outline area, processing time.
+III. Methods (verified against code, runs and results on 10-12-2026)
+- A Requirements and metrics (SQ1): scope: asset types, their number, and approximate relative positions. Design choices: video as the only input [1], commercially licensed models, local processing. Requirements and metrics:
+  - Asset types and count per scene: precision and recall after labelling every detected point.
+  - Local processing and commercial licences: met by design.
+  - Handheld or wearable video: three consumer devices, same route.
+  - Processing time per video.
+- B Pipeline (SQ3): overview figure; one command, six steps:
+  - Frames: 10 fps (360°: 5 fps, 12 perspective views per frame).
+  - Camera poses: COLMAP (360°: global mapper).
+  - Detection: SAM 3, asset type name as text prompt.
+  - Asset location: point closest to the rays through the box centres of a track; nearby points of one type merged.
+  - Floor outline: MoGe-2 depth fused with the camera poses, rectilinear outline.
+  - Viewer: browser page with outline, asset points, photos, counts.
+- C Evaluation design (SQ4): 3 scenes x 3 devices; 7 asset types (ceiling light not scored); hand-counted ground truth of 59 assets; every detected point labelled correct, duplicate or false positive; measures: precision, recall, pose coverage, outline area, processing time.
 
 IV. Results (detail fixed later)
 - A Asset detection per device (precision, recall).
