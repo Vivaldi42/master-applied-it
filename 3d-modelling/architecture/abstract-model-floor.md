@@ -1,6 +1,6 @@
 # Abstract Model Prototype: Architecture
 
-Status: draft 07-12-2026, not approved. Sections 1 to 5 are for review.
+Status: 10-12-2026. Pipeline built and tested on three scenes with three devices (Section 5).
 
 ## 1. Purpose
 
@@ -32,7 +32,7 @@ flowchart LR
 |---|---|---|---|
 | A1 | Input: one walk through one floor, recorded as one clip; the walk ends where it started | R4 | Stakeholder, decisions 53 and 64 |
 | A2 | Output: rough floor outline. Rooms ("room 1", "room 2") are a later step | R2 (relaxed) | Stakeholder 05-12, decision 62 |
-| A3 | Assets: fire extinguisher, emergency exit, light, ventilation; one point and one photo each; boxes are a later step | R1 | `problem-analysis.md` Section 6 |
+| A3 | Assets: fire extinguisher, fire hose reel, emergency exit sign, security camera, interior door, light switch, wall socket (`data/scenes/asset-types.csv`); one point and one photo each; boxes are a later step. Ceiling lights are detected but not scored; office chair, computer monitor and potted plant are not scored | R1 | `problem-analysis.md` Section 6, decisions 75, 76 and 78 |
 | A4 | Asset list: type, count per floor and relative position of each asset. No real-world scale, because the abstract model serves a fast inspection | R1, R2 (relaxed) | Stakeholder 07-12, decision 63 |
 | A5 | Small storage size of the model | - | Stakeholder 05-12 |
 | A6 | Processing on premises; no cloud service | R3 | `problem-analysis.md` Section 7.2, `project_plan.md` |
@@ -44,14 +44,14 @@ flowchart LR
 
 ## 4. Design
 
-Draft. Tested and improved by the experiments in Section 5.
+One command runs all steps: `code/video_to_abstract.sh <video> <scene>-<device> data/scenes/asset-types.csv [normal|360]`.
 
 ```mermaid
 flowchart LR
     V[/"Video<br>S25, glasses or 360°"/] --> F["1 Frames<br>FFmpeg; 360°: perspective views"]
     F --> P["2 Camera poses<br>COLMAP"]
-    F --> D["3 Detection<br>SAM 3, 4 asset types"]
-    P --> A["4 Asset positions<br>one point per track"]
+    F --> D["3 Detection<br>SAM 3, one process per type"]
+    P --> A["4 Asset positions<br>ray intersection per track"]
     D --> A
     P --> O["5 Floor outline<br>MoGe-2 depth"]
     A --> M[/"room.json + photos"/]
@@ -61,21 +61,29 @@ flowchart LR
 
 | Step | Method | Code | Status |
 |---|---|---|---|
-| 1 Frames | FFmpeg; 360° frames rendered as overlapping perspective views (COLMAP panorama example) | `video_to_3d.sh`; 360° new | Phone video tested; 360° not built |
-| 2 Camera poses | COLMAP sparse | `colmap_sparse.sh` | Tested on 22 room videos |
-| 3 Detection | SAM 3, one process per asset type | `sam3_video.py` | Tested on 22 room videos |
-| 4 Asset positions | Centre of the 3D points of each track | `mark_asset.py`, `layout_assets.py` | Tested on 22 room videos; points in the outline frame tested on room001 (exp283) |
-| 5 Floor outline | MoGe-2 depth fused with the COLMAP poses, rectilinear outline | `layout_shell.py`, `layout_outline.py` | Tested on room001 only |
-| 6 Viewer | Room scan, outline, one point per asset, photo on click, count list | `room.html` | Works on room001 (exp283), glasses (exp312) and 360° (exp313) |
+| 1 Frames | FFmpeg, 10 fps, at most 1920 px wide; 360°: 5 fps, 12 perspective views per frame (4 down, 4 level, 4 up) | `video_to_abstract.sh`, `pano_sfm.py` | Tested on 9 scene videos |
+| 2 Camera poses | Normal: COLMAP sparse, every 4th frame. 360°: pycolmap global mapper (decision 71) | `colmap_sparse.sh`, `pano_sfm.py` | 360°: all frames posed; S25 and glasses: 66 % to 95 % |
+| 3 Detection | SAM 3, one process per asset type; 360°: per view direction, views 4 to 11 | `sam3_video.py`, `pano_detect.sh` | Tested on 9 scene videos |
+| 4 Asset positions | Least-squares point closest to the rays through the box centres of a track; merge within 0.5 m (decision 72) | `layout_assets.py` | Tested on 9 scene videos |
+| 5 Floor outline | MoGe-2 depth fused with the COLMAP poses, rectilinear outline | `layout_shell.py`, `layout_outline.py` | Runs; floor areas differ strongly between devices of the same scene |
+| 6 Viewer | Room scan, outline, one point per asset, photo on click, count list | `room.html` | Works on all 9 scene videos |
 
 ## 5. Experiments
 
-| # | Input | Goal | Measure |
-|---|---|---|---|
-| E1 | S25, student house floor | Steps 1 to 6 end to end with existing code | Model in the viewer; counts against hand count |
-| E2 | Insta360 X6, same walk | 360° frames into COLMAP | Share of frames with a pose; counts |
-| E3 | Ray-Ban Meta, same walk | Glasses video | Same as E2 |
-| E4 | All three devices, university floor | Comparison with OpenSpace | Count F1 (C4), time (C5), A1 to A11 met or not |
+| # | Input | Goal | Measure | Result |
+|---|---|---|---|---|
+| E1 | S25, student house floor | Steps 1 to 6 end to end | Model in the viewer | Done (exp283) |
+| E2 | Insta360 X6, same walk | 360° frames into COLMAP | Share of frames with a pose | Done: all frames posed with the global mapper (decision 71) |
+| E3 | Ray-Ban Meta, same walk | Glasses video | Same as E2 | Done (exp312) |
+| E4 | Three scenes, three devices each (exp314 to exp358) | Comparison of the devices; comparison with OpenSpace | Precision and recall from hand-labelled points (decision 77), time (C5), A1 to A11 met or not | Device results below; OpenSpace comparison by requirements only |
+
+E4 results, pooled over scene001 to scene003 (59 assets of 7 types; `results/manual-scores.csv`):
+
+| Device | Detected | Correct | Duplicate | False positive | Precision | Recall | Time per video |
+|---|---|---|---|---|---|---|---|
+| Samsung S25 | 28 | 16 | 1 | 11 | 0.57 | 0.27 | 18 to 61 min |
+| Ray-Ban Meta | 36 | 15 | 0 | 21 | 0.42 | 0.25 | 20 to 46 min |
+| Insta360 X6 | 95 | 25 | 16 | 54 | 0.26 | 0.42 | 66 to 195 min |
 
 ### 5.1 Capture instructions
 
@@ -85,7 +93,7 @@ The same walk is recorded once with each device, one device after the other.
 
 1. Charge all three devices and check the free storage.
 2. Ask for permission to film on the floor. Film when few people are present, because faces end up in the frames.
-3. Count by hand on paper, per floor: fire extinguishers, emergency exits, ceiling lights, ventilation outlets and room doors (not cupboard doors). This is the ground truth for the counts (C4).
+3. Count by hand, per asset type of `data/scenes/asset-types.csv`, only the assets inside the region of interest: the corridors and rooms the walk enters. A double door counts as one door. This is the ground truth (C4).
 4. Photograph the evacuation plan of the floor.
 5. Choose a start point, for example the stairs. Each walk starts and ends there; loop closure corrects drift (decision 53).
 
@@ -111,8 +119,8 @@ The same walk is recorded once with each device, one device after the other.
 12. S25: copy the MP4 to the PC over USB.
 13. Insta360 X6: download the clip into the Insta360 app (Album), then "Export to Phone" > "Save settings": 360° (not flat), 4K. Copy the MP4 from the phone to the PC over USB (decision 70). The `.insv` files on the microSD card hold the raw fisheye images and cannot be used directly.
 14. Glasses: transfer the clip through the Meta AI app and check its length.
-15. Store each clip as `data/<device>/videoNNN/video.mp4`.
-16. In the same folder, add `ground-truth.csv` (columns `prompt,count`) with the hand count of step 3 and `asset-types.csv` with the asset types to detect.
+15. Store each clip as `data/scenes/<scene>/<device>/video.mp4` (`<device>`: `s25`, `glasses` or `insta360`) and add one row to `data/scenes.csv` (decision 73).
+16. Add `data/scenes/<scene>/ground-truth.csv` (columns `prompt,count`) with the hand count of step 3.
 
 ## 6. Later steps
 

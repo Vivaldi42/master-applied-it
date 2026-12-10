@@ -222,3 +222,25 @@
 - Door filter by wall distance tested on exp309 and exp310: door points lie 0.01 m to 2.48 m from the outline with no gap between room doors and wardrobe doors; the two doors closest to a wall in exp309 are not room doors. Open problem.
 - Viewer improved (decision 73): room scan as coloured point cloud with cut height, translucent walls, asset labels, list per type, top and 3D view. `layout_assets.py` writes `cloud.bin`; exp312 (glasses) and exp313 (360°) repeat exp309 and exp310 with it, same counts.
 - Gaussian splat exp311 (glasses001, 10,000 iterations, 3.3 min, 190 MB) added to the viewer as optional layer (decision 74, `layout_splat.py`); alignment to the room scan 3.5 cm median.
+
+## 08-12-2026
+
+- Data structure per scene (decision 73): `data/scenes/scene001` to `scene003` with `s25/`, `glasses/` and `insta360/` for the new videos; `data/scenes.csv` lists each video and the space. The earlier videos (`data/insta360/video001`, `video002`, `data/smart-glasses/video001`) show other spaces and stay in place. `.gitignore` tracks `scenes.csv` and `visible.csv`.
+
+## 09-12-2026
+
+- Nine videos uploaded (`data/scenes/scene001` to `scene003`, S25, glasses and Insta360 each, 6.0 GB, 117 to 351 s); `data/scenes.csv` filled from the file metadata. No ground truth yet.
+- Night run prepared (`code/night_scenes.sh`): all nine videos with the eight high-priority asset types; 360° at 5 fps with 8 detection views. Detection of normal video now on both GPUs.
+- Night run (`runs/night-20261209-0114.log`, 01:14 to 11:40, 10.4 h): all nine videos completed, runs exp314 to exp358. Camera poses: Insta360 100 % of the panoramas in one model in all three scenes; S25 66 to 94 %, glasses 82 to 92 % (largest model). Floor area of the same scene differs strongly between devices (scene003: S25 1.1 m², glasses 40.6 m², Insta360 118.8 m²). Insta360 gives far more assets than the other devices (ceiling lights scene001: 89 against 1 and 10). Time per video: S25 18 to 61 min, glasses 20 to 46 min, Insta360 66 to 195 min. No ground truth yet, so the counts are not scored.
+- Preview copies for viewing on the client: `data/scenes/*/*/preview.mp4` (H.264, 640 px, 600 kbit/s, no audio, 9 files). The originals are HEVC, which VS Code and the browser do not play; glasses and Insta360 are 10-bit and need conversion to 8-bit (`format=yuv420p`) for the NVENC encoder. About 10 min on the CPU decoder.
+- scene001 scored against the ground truth (`results/scenes-counts.csv`; ceiling light 18, wall socket 28, security camera 1, interior door 1, other types 0). Upper bounds from counts without one-to-one matching: S25 precision ≤ 0.60, recall ≤ 0.12; glasses ≤ 0.93, ≤ 0.27; Insta360 ≤ 0.24, ≤ 0.52. Insta360 ceiling lights 89 of 18; wall sockets at most 5 of 28 on every device.
+- Second night run prepared (`code/night_extra.sh`): (B) 360° detection of the high-priority types on the 4 downward views, combined with the 8 views of the first run; (A) lower-priority types on all nine videos. Reuses frames, poses and outlines. The combination step with linked view folders reproduces exp328 exactly.
+
+## 10-12-2026
+
+- Second night run (`runs/night-extra-20261209-2228.log`, 22:28 to 03:14, 4.8 h, no failures). (B) 360° with all 12 views instead of 8: wall sockets scene001 5 → 5 (ground truth 28), scene002 2 → 6, scene003 6 → 7; ceiling lights rise further (scene001 89 → 114, ground truth 18). The downward views do not find the missed sockets and add duplicates. (A) Lower-priority types: Insta360 counts far more than S25 and glasses (scene002 office chairs 75 against 17 and 15); scene003 none on any device. No ground truth for these types yet.
+- Ceiling lights left out of the scored results (decision 76): hand counts are uncertain because of the number of lamps and lamps outside the region of interest.
+- Ground truth complete for scene001 to scene003 (7 types, ceiling light excluded). New `code/score_counts.py` writes `results/scenes-counts.csv` and `results/scenes-scores.csv`. Pooled over the 3 scenes (58 assets; precision and recall are upper bounds): S25 0.79 / 0.38, glasses 0.69 / 0.43, Insta360 0.31 / 0.50. Insta360 over-counts doors (scene003: 29 against 7). Wall sockets are the largest miss (scene001: at most 5 of 28).
+- Every detected point (159, lights excluded) labelled by hand; `code/score_manual.py` writes `results/manual-scores.csv` (decision 77). Ground truth scene002 doors 3 → 4. Pooled over the 3 scenes (59 assets): S25 precision 0.57 / recall 0.27, glasses 0.42 / 0.25, Insta360 0.26 / 0.42. Most errors are false positives (86 of 159 points), mainly doors (Insta360 22, glasses 12); duplicates (17) are almost all Insta360 doors.
+- Lower-priority types (office chair, computer monitor, potted plant) left out of the scores (decision 78).
+- `visible.csv` per device removed: all assets of the three scenes appear in every video. `abstract-model-floor.md` (requirements, design status, E4 results, capture steps) and `code/README.md` updated to the current pipeline.

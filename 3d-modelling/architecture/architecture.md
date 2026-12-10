@@ -1,6 +1,6 @@
 # 3D Localisation of Assets
 
-Status: 04-12-2026. Tested on 22 videos with a 3D model (Section 4). Related: decision 29 in `decisions.md`.
+Status: 04-12-2026, superseded. This document describes the per-room splat method. The current system is the abstract model of a floor: `abstract-model-floor.md`. Related: decision 29 in `decisions.md`.
 
 ## 1. Purpose
 
