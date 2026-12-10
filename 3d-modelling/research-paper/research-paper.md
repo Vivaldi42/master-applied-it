@@ -1,18 +1,11 @@
 <!-- pandoc research-paper.md -o research-paper.pdf --pdf-engine=xelatex -V geometry:margin=2.5cm -->
 
-Process: (1) logic flow -> (2) outline per section -> (3) text per section. Feedback after each step.
-Reference material: draft-full-v1.md (full text written before the flow was agreed; reuse sentences and tables from it if needed).
-
-Research questions (guide the paper; not stated literally, embedded as objectives at the end of Section I):
-- Main: How can visual data collected during building walkthroughs be used to reliably identify and localise
-  building assets to support inventory inspections?
-- SQ1 Requirements and metrics: what requirements must a solution meet, and which metrics measure them?
-- SQ2 Approaches and limitations: which visual sensing, localisation and reconstruction approaches can contribute,
-  and what are their limitations?
-- SQ3 Developing a solution: how can these approaches be combined into a solution that identifies assets and
-  associates them with reliable spatial locations?
-- SQ4 Evaluating the solution: how effectively does the solution meet the requirements under representative
-  building conditions?
+**Main research question:** How can visual data collected during building walkthroughs be used to reliably identify and localise building assets to support inventory inspections?
+**Subquestions**:
+    - SQ1. **Requirements and metrics**: What requirements must a solution meet to support building inventory inspections, and which metrics measure them?
+    - SQ2. **Approaches and their limitations**: Which visual sensing, localisation and reconstruction approaches can contribute to meeting these requirements, and what are their limitations?
+    - SQ3. **Developing a solution**: How can these approaches be combined into a solution that identifies assets and associates them with reliable spatial locations?
+    - SQ4. **Evaluating the solution**: How effectively does the resulting solution meet the requirements under representative building conditions?
 
 Decisions so far:
 - Main claim: feasibility of the pipeline (what a local, video-only pipeline achieves and where it fails); devices are a factor.
