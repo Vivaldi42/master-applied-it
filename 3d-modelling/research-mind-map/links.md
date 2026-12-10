@@ -117,3 +117,14 @@ https://github.com/InternRobotics/AnySplat
 
 ## Hydra: A Real-time Spatial Perception System for 3D Scene Graph Construction and Optimization
 https://arxiv.org/abs/2201.13360
+
+## Tripo AI 3D model Generator | Text & Images to 3D in Seconds
+https://www.tripo3d.ai/
+
+## Google Deepmind: D4RT: Teaching AI to see the world in four dimensions
+https://deepmind.google/blog/d4rt-teaching-ai-to-see-the-world-in-four-dimensions/
+
+https://acttwo.cv/gwm-worlds-2
+
+## PolaRiS: Scalable Real-to-Sim Evaluations for Generalist Robot Policies
+https://polaris-evals.github.io/
