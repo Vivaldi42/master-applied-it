@@ -20,7 +20,7 @@ Decisions so far:
 
 1. Problem: asset information for existing buildings is often incomplete, so assets are recorded by hand on site.
 2. Gap: per-asset evaluations exist for one class with a professional mobile mapper [6] and for a detector fine-tuned on 360° walkthrough video [9]; neither compares capture devices on the same space. No evaluation covers several asset types without training data and compares consumer capture devices.
-3. Approach: a local pipeline from one walkthrough video to asset locations with photos, evaluated per asset (metrics as in [9]) on three scenes and three consumer devices with a reusable evaluation pipeline.
+3. Approach: a local pipeline from one walkthrough video to asset locations with photos, evaluated per asset (precision and recall per asset, as in [6], [9]) on three scenes and three consumer devices with a reusable evaluation pipeline.
 4. Answer: distinctive safety assets are found on all devices; small fixtures such as wall sockets are missed; the 360° camera finds the most assets with the most false detections. The evaluation pipeline can compare other detection and reconstruction methods later.
 
 ## Outline (status: v2, awaiting feedback; one bullet = one paragraph and its claim)
@@ -39,15 +39,15 @@ I. Introduction
 - P6 One sentence pointing to the gap ("Section II shows that ..."; the gap itself is argued only in II-E), then objectives (SQ1-SQ4, declarative, not as questions) and contributions: (1) a local pipeline from one walkthrough video to asset locations with photos, with its measured results on three scenes and three consumer devices (baseline); (2) an evaluation pipeline that can compare other methods later.
 
 II. Related Work (SQ2)
-- A Asset information from captured data: assets added to 3D models from laser scans, panoramas, drones; evaluated by position accuracy, not by completeness of the inventory.
-- B Detection of building assets: fine-tuning needs labels per type; open-vocabulary detection avoids it, with mixed results on building assets.
-- C Identifying each asset once and localising it: tracking vs lifting detections into 3D with SfM poses.
-- D Floor layout from video: learned layout models (mostly non-commercial) vs depth fusion with a Manhattan outline.
-- E Research gap: no evaluated local, commercially licensed pipeline from one consumer walkthrough video to an asset inventory with positions, assessed by assets found and false detections, across capture devices.
+- A Asset information from captured data: assets added to 3D models from laser scans [8], a professional mobile mapper with panoramas [6], handheld 360° video [9], and drone 360° video [10]. [6] and [9] evaluate per physical asset (precision, recall) and report position errors of about 0.04 m [6] and 0.43-0.62 m [9]; No study compares capture devices on the same space ([9] used an Insta360 X3 and an X4, each in a different building).
+- B Detection of building assets: fine-tuning needs labels per type ([9] fine-tunes YOLOv8 on its own dataset); open-vocabulary detection avoids it, with mixed results: precision at most 0.02 on MEP elements [5], all 16 exit signs found per instance [6].
+- C Identifying each asset once and localising it: tracking vs lifting detections into 3D with SfM poses; [9] counts by clustering the labelled point cloud.
+- D Floor layout from video: learned layout models (e.g. SpatialLM 1.1 weights, CC BY-NC 4.0) vs depth fusion with a Manhattan outline.
+- E Research gap: per-asset evaluations exist for one class with open-vocabulary detection and a professional mobile mapper [6], and for a fine-tuned detector on 360° walkthrough video [9]; neither compares devices. Not evaluated: several asset types without training data, on local hardware, and the effect of the consumer capture device (smartphone, smart glasses, 360° camera) on the same walk.
 
 III. Methods
 - A Requirements and metrics (SQ1): table of requirements (input, output, local, licence, devices, time) and the metric for each.
-- B Pipeline (SQ3): overview figure; steps frames -> camera poses -> detection -> asset points -> floor outline -> viewer; for each step the method and why (e.g. rays through box centres, merge in 3D, global mapper for 360°).
+- B Pipeline (SQ3): overview figure; steps frames -> camera poses -> detection -> asset location -> floor outline -> viewer; for each step the method and why (e.g. rays through box centres, merge in 3D, global mapper for 360°).
 - C Evaluation design (SQ4): scenes, devices, capture protocol, asset types, ground truth; labelling of every point (correct, duplicate, false positive); precision, recall, pose coverage, outline area, processing time.
 
 IV. Results (detail fixed later)
@@ -58,7 +58,7 @@ IV. Results (detail fixed later)
 - (E Requirements met / partly / not met: here or in Discussion; open.)
 
 V. Discussion
-- A Interpretation: answer to the main question; which assets the approach finds reliably and why; device trade-off; main error sources (false positives, duplicates of large objects, small fixtures, outline); comparison with [5], [6].
+- A Interpretation: answer to the main question; which assets the approach finds reliably and why; device trade-off; main error sources (false positives, duplicates of large objects, small fixtures, outline). Related findings: safety assets found reliably, as exit signs in [6]; wall sockets missed, [6] found only 70 % of power outlets visible in its data (hidden by furniture); merging errors of nearby or large objects, [9] lost extinguisher recall when two adjacent extinguishers were clustered into one.
 - B Limitations: sample size, one annotator, position accuracy not measured, single run per video.
 - C Future work: derived from the error sources.
 
