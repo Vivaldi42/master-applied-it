@@ -50,7 +50,10 @@ III. Methods (verified against code, runs and results on 10-12-2026)
   - Local processing and commercial licences: met by design.
   - Handheld or wearable video: three consumer devices, same route.
   - Processing time per video.
-- B Pipeline (SQ3): overview figure; one command, six steps:
+- B Pipeline (SQ3): Fig. 1; one command, six steps:
+
+![Fig. 1. Pipeline from one walkthrough video to the abstract model (steps 1-6) and the evaluation pipeline (dashed).](figures/pipeline.png)
+
   - Frames: 10 fps (360°: 5 fps, 12 perspective views per frame).
   - Camera poses: COLMAP (360°: global mapper).
   - Detection: SAM 3, asset type name as text prompt.

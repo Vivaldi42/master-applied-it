@@ -1,0 +1,47 @@
+% Pipeline overview figure. Build: cd research-paper/figures && xelatex pipeline.tex
+\documentclass[border=4pt]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
+\begin{document}
+\sffamily\footnotesize\hyphenpenalty=10000
+\begin{tikzpicture}[
+  node distance=5mm and 7mm,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=11mm, text width=27mm, fill=white},
+  io/.style={box, fill=gray!12},
+  eval/.style={box, dashed},
+  arr/.style={-{Stealth[length=2mm]}, thick},
+]
+% input
+\node[io] (video) {\textbf{Walkthrough video}\\smartphone, smart glasses,\\or 360\textdegree{} camera};
+% 1 frames
+\node[box, right=of video] (frames) {\textbf{1 Frames}\\FFmpeg; 360\textdegree: 12\\perspective views};
+% 2 poses (top) and 3 detection (bottom)
+\node[box, above right=3mm and 7mm of frames] (poses) {\textbf{2 Camera poses}\\COLMAP\\(360\textdegree: global mapper)};
+\node[box, below right=3mm and 7mm of frames] (detect) {\textbf{3 Detection}\\SAM 3, one text\\prompt per asset type};
+% 4 asset location and 5 floor outline
+\node[box, right=of detect] (assets) {\textbf{4 Asset location}\\rays through box centers,\\merge per type};
+\node[box, right=of poses] (outline) {\textbf{5 Floor outline}\\MoGe-2 depth + poses,\\rectilinear outline};
+% 6 model + viewer
+\node[io, right=of assets, yshift=11mm] (model) {\textbf{6 Abstract model}\\browser viewer: outline,\\asset points, photos,\\counts per type};
+% evaluation
+\node[eval, below=7mm of assets] (label) {\textbf{Labeling}\\each point: correct,\\duplicate, false positive};
+\node[eval, left=of label] (gt) {\textbf{Ground truth}\\hand count per\\asset type};
+\node[eval, right=of label] (metrics) {\textbf{Metrics}\\precision, recall,\\pose coverage,\\outline area,\\processing time};
+
+\draw[arr] (video) -- (frames);
+\draw[arr] (frames) |- (poses);
+\draw[arr] (frames) |- (detect);
+\draw[arr] (poses) -- (outline);
+\draw[arr] ([yshift=-3mm]poses.east) -- ++(3.5mm,0) |- ([yshift=3mm]assets.west);
+\draw[arr] ([yshift=-3mm]detect.east) -- ([yshift=-3mm]assets.west);
+\draw[arr] (outline) -| (model);
+\draw[arr] (assets) -| (model);
+\draw[arr, dashed] (assets) -- (label);
+\draw[arr, dashed] (gt) -- (label);
+\draw[arr, dashed] (label) -- (metrics);
+
+\begin{scope}[on background layer]
+  \node[draw=gray, dashed, rounded corners=3pt, inner sep=2.5mm, fit=(gt)(label)(metrics), label={[gray]below:Evaluation pipeline}] {};
+\end{scope}
+\end{tikzpicture}
+\end{document}
