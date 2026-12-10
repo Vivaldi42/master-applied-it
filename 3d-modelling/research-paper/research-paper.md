@@ -19,26 +19,16 @@ Decisions so far:
 - OpenSpace and the stakeholder are not named. Requirements are stated as constraints of the maintenance setting.
 - Floor outline: described in Methods, reported as a qualitative result (area spread between devices).
 - Earlier fire extinguisher experiments (YOLOE vs SAM 3, track-ID counting): 2-3 sentences of design rationale in Methods.
-- Research gap: the narrower candidate gap below (no training data, several asset types, consumer devices compared),
-  stated relative to Fire-ART [9] as the closest study; [9] is the main reference point in Related Work and Discussion.
-- Role of [9]: a methodological basis (per-asset precision/recall against ground truth, 360° walkthrough capture,
-  cube-map views), not a competitor. No result-by-result comparison aimed at showing better numbers.
-- Contributions (in this order): (1) a local pipeline from one walkthrough video to asset points with photos, and
-  its measured results on three scenes and three consumer devices (leads title and abstract); (2) an evaluation
-  pipeline (capture protocol, ground truth, per-point labelling, metrics) that can compare other methods later.
-  Results are presented as a baseline.
+- Research gap: the narrower candidate gap below (no training data, several asset types, consumer devices compared), stated relative to Fire-ART [9] as the closest study; [9] is the main reference point in Related Work and Discussion.
+- Role of [9]: a methodological basis (per-asset precision/recall against ground truth, 360° walkthrough capture, cube-map views), not a competitor. No result-by-result comparison aimed at showing better numbers.
+- Contributions (in this order): (1) a local pipeline from one walkthrough video to asset points with photos, and its measured results on three scenes and three consumer devices (leads title and abstract); (2) an evaluation pipeline (capture protocol, ground truth, per-point labelling, metrics) that can compare other methods later. Results are presented as a baseline.
 
 ## Core story (status: v2, awaiting feedback)
 
 1. Problem: asset information for existing buildings is often incomplete, so assets are recorded by hand on site.
-2. Gap: per-asset evaluations exist for one class with a professional mobile mapper [6] and for a detector
-   fine-tuned on 360° walkthrough video [9], each with one device. No evaluation covers several asset types without
-   training data and compares consumer capture devices.
-3. Approach: a local pipeline from one walkthrough video to asset points with photos, evaluated per asset (metrics
-   as in [9]) on three scenes and three consumer devices with a reusable evaluation pipeline.
-4. Answer: distinctive safety assets are found on all devices; small fixtures such as wall sockets are missed; the
-   360° camera finds the most assets with the most false detections. The evaluation pipeline can compare other
-   detection and reconstruction methods later.
+2. Gap: per-asset evaluations exist for one class with a professional mobile mapper [6] and for a detector fine-tuned on 360° walkthrough video [9], each with one device. No evaluation covers several asset types without training data and compares consumer capture devices.
+3. Approach: a local pipeline from one walkthrough video to asset points with photos, evaluated per asset (metrics as in [9]) on three scenes and three consumer devices with a reusable evaluation pipeline.
+4. Answer: distinctive safety assets are found on all devices; small fixtures such as wall sockets are missed; the 360° camera finds the most assets with the most false detections. The evaluation pipeline can compare other detection and reconstruction methods later.
 
 ## Gap check: closest studies (read 10-12-2026; full text unless stated)
 
@@ -51,20 +41,10 @@ Decisions so far:
 | [8] Pan 2022 | Not read: publisher page paywalled (403), no open copy found | | | | | | |
 
 What the check changes:
-- Wrong in the current text: "none of the four reports how many assets were found". [6] reports per-instance recall and
-  precision (one class), and [9] reports per-instance precision and recall from handheld 360° walkthrough video.
-- [9] is the closest study: same capture idea (handheld 360° walk), per-asset evaluation, 0.4-0.6 m position error.
-  The gap must be stated relative to [9].
-- Differences from [9] that the present study can claim (each checked above):
-  (a) no training on consumer walkthrough video with several asset types: [9] fine-tunes its detector;
-      [6] uses open-vocabulary detection without training, but for one class and with a professional mobile mapper;
-  (b) three consumer devices compared on the same walk (no study above compares devices);
-  (c) processing time reported (not reported in [6], [9]);
-  (d) asset types beyond firefighting (doors, switches, sockets, cameras).
-  Not a difference: per-asset precision/recall itself, use of 360° walkthrough video.
-- Supports our Discussion: [6] found only 70 % of power outlets visible in the captured data, "hidden by furniture or
-  electronic devices" (Sec. 4.1). [9] reports fire extinguisher recall of 50 % because two adjacent extinguishers were
-  merged by clustering (Sec. 4.3.1), the same merge problem as our duplicates/merging.
+- Wrong in the current text: "none of the four reports how many assets were found". [6] reports per-instance recall and precision (one class), and [9] reports per-instance precision and recall from handheld 360° walkthrough video.
+- [9] is the closest study: same capture idea (handheld 360° walk), per-asset evaluation, 0.4-0.6 m position error. The gap must be stated relative to [9].
+- Differences from [9] that the present study can claim (each checked above): (a) no training on consumer walkthrough video with several asset types: [9] fine-tunes its detector; [6] uses open-vocabulary detection without training, but for one class and with a professional mobile mapper; (b) three consumer devices compared on the same walk (no study above compares devices); (c) processing time reported (not reported in [6], [9]); (d) asset types beyond firefighting (doors, switches, sockets, cameras). Not a difference: per-asset precision/recall itself, use of 360° walkthrough video.
+- Supports our Discussion: [6] found only 70 % of power outlets visible in the captured data, "hidden by furniture or electronic devices" (Sec. 4.1). [9] reports fire extinguisher recall of 50 % because two adjacent extinguishers were merged by clustering (Sec. 4.3.1), the same merge problem as our duplicates/merging.
 - Open: [8] Pan 2022 still unread (claim "laser scans resolve small objects poorly" remains unverified).
 - Not checked: [9] licences (YOLOv8 is AGPL-3.0; Metashape is paid software) - verify before using as a difference.
 
@@ -82,32 +62,22 @@ Abstract (~250 words, written last): context, gap, approach, evaluation, main re
 I. Introduction
 - P1 Context: maintenance needs reliable asset information; for existing buildings it is incomplete or outdated [1].
 - P2 Problem: collecting it on site is manual and costly (inventory inspection, NEN 2767 [4]).
-- P3 Existing capture is costly (scan-to-BIM, laser) [1]-[3]; an inventory needs type, count, and approximate
-  position more than geometric accuracy -> walkthrough video from consumer devices is a low-cost input.
-- P4 Recent pretrained models (open-vocabulary detection, SfM, monocular depth) make a video-to-inventory pipeline
-  possible without training data; whether they give a reliable inventory is open (mixed evidence, Section II).
+- P3 Existing capture is costly (scan-to-BIM, laser) [1]-[3]; an inventory needs type, count, and approximate position more than geometric accuracy -> walkthrough video from consumer devices is a low-cost input.
+- P4 Recent pretrained models (open-vocabulary detection, SfM, monocular depth) make a video-to-inventory pipeline possible without training data; whether they give a reliable inventory is open (mixed evidence, Section II).
 - P5 Constraints of the setting that any solution must meet: local processing, commercial licences, video only. (SQ1)
-- P6 Objectives (SQ1-SQ4, declarative, not as questions) and contributions: (a) requirements and metrics for
-  video-based asset inventory, (b) a local pipeline from one walkthrough video to an abstract model with asset
-  points and photos, (c) an evaluation on three scenes with three consumer devices.
+- P6 Objectives (SQ1-SQ4, declarative, not as questions) and contributions: (a) requirements and metrics for video-based asset inventory, (b) a local pipeline from one walkthrough video to an abstract model with asset points and photos, (c) an evaluation on three scenes with three consumer devices.
 
 II. Related Work (SQ2)
-- A Asset information from captured data: assets added to 3D models from laser scans, panoramas, drones;
-  evaluated by position accuracy, not by completeness of the inventory.
-- B Detection of building assets: fine-tuning needs labels per type; open-vocabulary detection avoids it,
-  with mixed results on building assets.
+- A Asset information from captured data: assets added to 3D models from laser scans, panoramas, drones; evaluated by position accuracy, not by completeness of the inventory.
+- B Detection of building assets: fine-tuning needs labels per type; open-vocabulary detection avoids it, with mixed results on building assets.
 - C Identifying each asset once and localising it: tracking vs lifting detections into 3D with SfM poses.
 - D Floor layout from video: learned layout models (mostly non-commercial) vs depth fusion with a Manhattan outline.
-- E Research gap: no evaluated local, commercially licensed pipeline from one consumer walkthrough video to an
-  asset inventory with positions, assessed by assets found and false detections, across capture devices.
+- E Research gap: no evaluated local, commercially licensed pipeline from one consumer walkthrough video to an asset inventory with positions, assessed by assets found and false detections, across capture devices.
 
 III. Methods
-- A Requirements and metrics (SQ1): table of requirements (input, output, local, licence, devices, time) and the
-  metric for each.
-- B Pipeline (SQ3): overview figure; steps frames -> camera poses -> detection -> asset points -> floor outline ->
-  viewer; for each step the method and why (e.g. rays through box centres, merge in 3D, global mapper for 360°).
-- C Evaluation design (SQ4): scenes, devices, capture protocol, asset types, ground truth; labelling of every
-  point (correct, duplicate, false positive); precision, recall, pose coverage, outline area, processing time.
+- A Requirements and metrics (SQ1): table of requirements (input, output, local, licence, devices, time) and the metric for each.
+- B Pipeline (SQ3): overview figure; steps frames -> camera poses -> detection -> asset points -> floor outline -> viewer; for each step the method and why (e.g. rays through box centres, merge in 3D, global mapper for 360°).
+- C Evaluation design (SQ4): scenes, devices, capture protocol, asset types, ground truth; labelling of every point (correct, duplicate, false positive); precision, recall, pose coverage, outline area, processing time.
 
 IV. Results (detail fixed later)
 - A Asset detection per device (precision, recall).
@@ -117,8 +87,7 @@ IV. Results (detail fixed later)
 - (E Requirements met / partly / not met: here or in Discussion; open.)
 
 V. Discussion
-- A Interpretation: answer to the main question; which assets the approach finds reliably and why; device trade-off;
-  main error sources (false positives, duplicates of large objects, small fixtures, outline); comparison with [5], [6].
+- A Interpretation: answer to the main question; which assets the approach finds reliably and why; device trade-off; main error sources (false positives, duplicates of large objects, small fixtures, outline); comparison with [5], [6].
 - B Limitations: sample size, one annotator, position accuracy not measured, single run per video.
 - C Future work: derived from the error sources.
 
@@ -131,7 +100,5 @@ Open questions:
 
 Data issues found (to resolve before writing Results):
 - S25 resolution: data/scenes.csv says 3840x2160; capture instructions say 1080p. Pipeline scales to <=1920 px.
-- Count-based pooled precision from current results/scenes-scores.csv: S25 0.82, glasses 0.72, Insta360 0.32
-  (0.79 in the activity log used the older ground truth with 58 assets).
-- 12 views (downward added): wall sockets scene001 5 -> 5, scene002 2 -> 6 (GT 8), scene003 6 -> 7 (GT 0);
-  not hand-labelled, so "did not help" holds only for scene001.
+- Count-based pooled precision from current results/scenes-scores.csv: S25 0.82, glasses 0.72, Insta360 0.32 (0.79 in the activity log used the older ground truth with 58 assets).
+- 12 views (downward added): wall sockets scene001 5 -> 5, scene002 2 -> 6 (GT 8), scene003 6 -> 7 (GT 0); not hand-labelled, so "did not help" holds only for scene001.
