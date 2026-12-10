@@ -4,8 +4,10 @@ papers/*.pdf
 data/**
 !data/**/
 !data/**/asset-types.csv
+!data/**/asset-types-low.csv
 !data/**/ground-truth.csv
 !data/**/reference.csv
+!data/scenes.csv
 
 # Pipeline outputs
 runs/

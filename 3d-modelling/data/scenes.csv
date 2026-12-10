@@ -1,0 +1,10 @@
+scene,device,space,file,date,duration_s,width,height,fps,projection
+scene001,glasses,lecture podium in a university building,scenes/scene001/glasses/video.mp4,2026-12-08,300.8,1520,2016,30.0,perspective
+scene001,insta360,lecture podium in a university building,scenes/scene001/insta360/video.mp4,2026-12-08,294.0,3840,1920,29.97,equirectangular
+scene001,s25,lecture podium in a university building,scenes/scene001/s25/video.mp4,2026-12-08,350.5,3840,2160,29.98,perspective
+scene002,glasses,office space in a university building,scenes/scene002/glasses/video.mp4,2026-12-08,262.6,1552,2064,30.0,perspective
+scene002,insta360,office space in a university building,scenes/scene002/insta360/video.mp4,2026-12-08,204.8,3840,1920,29.97,equirectangular
+scene002,s25,office space in a university building,scenes/scene002/s25/video.mp4,2026-12-08,237.8,3840,2160,29.99,perspective
+scene003,glasses,basement hall in an office building,scenes/scene003/glasses/video.mp4,2026-12-08,169.4,1504,2016,30.0,perspective
+scene003,insta360,basement hall in an office building,scenes/scene003/insta360/video.mp4,2026-12-08,117.1,3840,1920,29.97,equirectangular
+scene003,s25,basement hall in an office building,scenes/scene003/s25/video.mp4,2026-12-08,157.2,3840,2160,29.98,perspective
