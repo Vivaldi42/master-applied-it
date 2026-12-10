@@ -12,8 +12,8 @@ Decisions so far:
 - OpenSpace and the stakeholder are not named. Requirements are stated as constraints of the maintenance setting.
 - Floor outline: described in Methods, reported as a qualitative result (area spread between devices).
 - Earlier fire extinguisher experiments (YOLOE vs SAM 3, track-ID counting): 2-3 sentences of design rationale in Methods.
-- Research gap: the narrower candidate gap below (no training data, several asset types, consumer devices compared), stated relative to Fire-ART [9] as the closest study; [9] is the main reference point in Related Work and Discussion.
-- Role of [9]: a methodological basis (per-asset precision/recall against ground truth, 360° walkthrough capture, cube-map views), not a competitor. No result-by-result comparison aimed at showing better numbers.
+- Research gap: the narrower candidate gap below (no training data, several asset types, consumer devices compared), derived from the reviewed studies together ([6], [9] and others), not from a comparison with one study.
+- Role of [9] Fire-ART: one of the main reference papers. The present study builds on it (per-asset precision and recall against ground truth, 360° walkthrough capture, cube-map views) but has its own research objective. No result-by-result comparison with [9].
 - Contributions (in this order): (1) a local pipeline from one walkthrough video to asset points with photos, and its measured results on three scenes and three consumer devices (leads title and abstract); (2) an evaluation pipeline (capture protocol, ground truth, per-point labelling, metrics) that can compare other methods later. Results are presented as a baseline.
 
 ## Core story (status: v2, awaiting feedback)
