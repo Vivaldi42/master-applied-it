@@ -106,26 +106,41 @@ Feedback - Tom and Nico - 01.12.2026
 
 - Add also location in 3D space, not only object recognition in the image
 
+
 Feedback on the research paper draft - Firas and Nico - 11.12.2026
-- You need to be able to explain the metrics used.
-- Evaluation metrics must be standard so it's easy to compare the results to other algorithms.
-- Write 2-3 sentences intro in Results, don't start directly with numbers.
-- If you use precision and recall as metrics write down also the formulas.
-- Explain where the algorithms fail, e.g., sign over an extinguisher which is not an extinguisher.
-- Help the reader interpret the results.
-- Conclusion section - abstracting away the results, generalization.
-- In Results tables use the same way of explaining the numbers consistensly (2/2 or 100%).
-- The first 3 paragraphs in Intro give good context.
-- Every claim in Intro nees a reference.
-- At the end of Intro describe how the paper is structured. This gives an idea to the reader what to expect later.
+
+General
 - Don't write explicitly "Research questions", "Research gap"; those need to be described implicitly.
-- In Results you compare your results to Related work.
-- Your results are in Results, the discussion of results (comparing to papers described in Related work) is in Discussion.
-- Section Methods is a recipe that when followed by someone else will lead to the same results.
 - Write down the contribution: using open-vocabulary models instead of training.
-- Maybe move some parts of related work eg. %s of what other papers' results to Intro.
-- As it is written now, maybe the Related work can be split between Intro and Discussion.
-- In Results, only mention the results and pinpoint them to papers from related work without discussion. The analysis of the results is in Discussion.
 - The experiments that you run should lead to results you can compare with other approaches.
 - Give descriptive figure descriptions.
+
+Introduction
+- The first 3 paragraphs in Intro give good context.
+- Every claim in Intro needs a reference.
+- Maybe move some parts of related work eg. %s of what other papers' results to Intro.
+- At the end of Intro describe how the paper is structured. This gives an idea to the reader what to expect later.
+
+Related work
+- As it is written now, maybe the Related work can be split between Intro and Discussion.
+
+Methods
+- Section Methods is a recipe that when followed by someone else will lead to the same results.
+- You need to be able to explain the metrics used.
+- Evaluation metrics must be standard so it's easy to compare the results to other algorithms.
+- If you use precision and recall as metrics write down also the formulas.
+
+Results
+- Write 2-3 sentences intro in Results, don't start directly with numbers.
+- In Results tables use the same way of explaining the numbers consistently (2/2 or 100%).
+- In Results you compare your results to Related work.
+- In Results, only mention the results and pinpoint them to papers from related work without discussion. The analysis of the results is in Discussion.
+
+Discussion
+- Your results are in Results, the discussion of results (comparing to papers described in Related work) is in Discussion.
+- Help the reader interpret the results.
+- Explain where the algorithms fail, e.g., sign over an extinguisher which is not an extinguisher.
 - You either discuss the limitations of your methodology in Discussion or you change the Methodology.
+
+Conclusion
+- Conclusion section - abstracting away the results, generalization.
