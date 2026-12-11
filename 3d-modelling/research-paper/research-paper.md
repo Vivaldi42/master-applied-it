@@ -1,87 +1,199 @@
+---
+
+header-includes:
+  - \usepackage{lineno}
+  - \linenumbers
+---
+
 <!-- pandoc research-paper.md -o research-paper.pdf --pdf-engine=xelatex -V geometry:margin=2.5cm -->
 
-**Main research question:** How can visual data collected during building walkthroughs be used to reliably identify and localise building assets to support inventory inspections?
-**Subquestions**:
-    - SQ1. **Requirements and metrics**: What requirements must a solution meet to support building inventory inspections, and which metrics measure them?
-    - SQ2. **Approaches and their limitations**: Which visual sensing, localisation and reconstruction approaches can contribute to meeting these requirements, and what are their limitations?
-    - SQ3. **Developing a solution**: How can these approaches be combined into a solution that identifies assets and associates them with reliable spatial locations?
-    - SQ4. **Evaluating the solution**: How effectively does the resulting solution meet the requirements under representative building conditions?
+# Title: Open-vocabulary detection on consumer walkthrough video finds safety assets but misses wall sockets
+# Author: Vladislav Stefanov
 
-Decisions so far:
-- Main claim: feasibility of the pipeline (what a local, video-only pipeline achieves and where it fails); devices are a factor.
-- OpenSpace and the stakeholder are not named. Requirements are stated as constraints of the maintenance setting.
-- Floor outline: described in Methods, reported as a qualitative result (area spread between devices).
-- Earlier fire extinguisher experiments (YOLOE vs SAM 3, track-ID counting): 2-3 sentences of design rationale in Methods.
-- Research gap: the narrower candidate gap below (no training data, several asset types, consumer devices compared), derived from the reviewed studies together ([6], [9] and others), not from a comparison with one study.
-- Role of [9] Fire-ART: one of the main reference papers. The present study builds on it (per-asset precision and recall against ground truth, 360° walkthrough capture, cube-map views) but has its own research objective. No result-by-result comparison with [9].
-- Contributions (in this order): (1) a local pipeline from one walkthrough video to asset locations with photos of each found asset, and its measured results on three scenes and three consumer devices (leads title and abstract); (2) an evaluation pipeline (capture protocol, ground truth, per-point labelling, metrics) that can compare other methods later. Results are presented as a baseline.
+**Glossary**
 
-## Core story (status: v2, awaiting feedback)
+| Term | Meaning |
+|---|---|
+| BIM | Building information modelling |
+| MEP | Mechanical, electrical and plumbing (building services) |
+| Camera pose | Position and orientation of the camera when a frame was recorded |
+| SfM | Structure from motion: camera poses and 3D points computed from overlapping images |
+| COLMAP | Open-source SfM software |
+| SAM 3 | Segment Anything Model 3, a model for open-vocabulary detection, segmentation and tracking |
+| Open-vocabulary detection | Detection of object types named in a text prompt, without training on labelled examples of those types |
+| Precision | Share of the detected asset points that are correct |
+| Recall | Share of the ground-truth assets that are found |
 
-1. Problem: asset information for existing buildings is often incomplete, so assets are recorded by hand on site.
-2. Gap: per-asset evaluations exist for one class with a professional mobile mapper [6] and for a detector fine-tuned on 360° walkthrough video [9]; neither compares capture devices on the same space. No evaluation covers several asset types without training data and compares consumer capture devices.
-3. Approach: a local pipeline from one walkthrough video to asset locations with photos, evaluated per asset (precision and recall per asset, as in [6], [9]) on three scenes and three consumer devices with a reusable evaluation pipeline.
-4. Answer: distinctive safety assets are found on all devices; small fixtures such as wall sockets are missed; the 360° camera finds the most assets with the most false detections. The evaluation pipeline can compare other detection and reconstruction methods later.
+# I. Introduction
 
-## Outline (status: v2, awaiting feedback; one bullet = one paragraph and its claim)
+Building maintenance relies on knowing which assets a building contains and where they are. For existing buildings this information is often incomplete, obsolete or fragmented, and most existing buildings have no building information model at all [1].
 
-Verified 10-12-2026 against the sources: [1] Volk (incomplete, obsolete or fragmented information; costly, mainly manual scan-to-BIM; majority of existing buildings without BIM), [2] Montas (Scan-to-BIM time-consuming, labour-intensive), [3] Abreu (cameras cheap, photogrammetry less accurate than laser scanners), [5], [6], [9], [10] (full text, see notes-gap-check.md), [8] (full text, mediaTUM copy: detecting small elements directly in point clouds "is significantly lower than in images"; sockets, switches, signs), NIST GCR 04-867 (full text), SAM 3, BoT-SORT, OpenMask3D, Open-YOLO 3D (arXiv abstracts), SpatialLM licences (Hugging Face model tags), own results (results/manual-scores.csv). Items marked UNVERIFIED are not yet backed by a source.
+Missing asset information has to be collected on site, which is expensive. Inadequate interoperability was estimated to cost the US capital facilities industry $15.8 billion in 2002. Owners and operators carried two-thirds of that cost, and the lack of reliable as-built information leads to repeated surveys [2].
 
-Title: main finding + approach; after Results are fixed.
-Abstract (~250 words, written last): context, gap, approach, evaluation, main results, conclusion.
+Laser scanning reduces part of the manual work, but turning scans into building models (scan-to-BIM) is costly and still mainly manual [1], as well as time-consuming and labour-intensive [3]. Cameras cost far less than laser scanners, even though photogrammetry is less accurate [4]. A walkthrough video recorded with a consumer device is therefore an attractive low-cost input for an asset inventory.
 
-I. Introduction
-- P1 Context: maintenance needs reliable asset information; for existing buildings it is incomplete or outdated [1].
-- P2 Problem: collecting it on site is manual and costly (inventory inspection, NEN 2767 [4]). Source for cost: NIST GCR 04-867 [new ref]: inadequate interoperability cost the US capital facilities industry $15.8 billion in 2002, two-thirds borne by owners and operators, mostly in operation and maintenance; lack of reliable as-built information "leads to a significant amount of resurveying" (Executive Summary, ES-5/ES-6). No number for the inspection effort ("days to weeks" came from the stakeholder; dropped). Claim: on-site collection is time-consuming and costly [1], [NIST]. NEN 2767 cited only for its existence (not read).
-- P3 Existing capture is costly (scan-to-BIM, laser) [1]-[3]; cameras are cheap [3] -> walkthrough video from consumer devices is a low-cost input.
-- P4 Recent pretrained models (open-vocabulary detection, SfM, monocular depth) make a video-to-inventory pipeline possible without training data; whether they give a reliable inventory is open (mixed evidence, Section II).
-- P5 One sentence pointing to the gap ("Section II shows that ..."; the gap itself is argued only in II-E), then objectives (SQ1-SQ4, declarative, not as questions) and contributions: (1) a local pipeline from one walkthrough video to asset locations with photos, with its measured results on three scenes and three consumer devices (baseline); (2) an evaluation pipeline that can compare other methods later.
+Pretrained models now make it possible to go from such a video to an asset list without collecting training data. Open-vocabulary models detect, segment and track objects named in a text prompt [5], and SfM recovers the camera poses from the frames [6]. It is still unclear whether these models give a reliable inventory of building assets, as the mixed evidence in Section II shows.
 
-II. Related Work (SQ2)
-- A Asset information from captured data: assets added to 3D models from laser scans [8], a professional mobile mapper with panoramas [6], handheld 360° video [9], and drone 360° video [10]. [6] and [9] evaluate per physical asset (precision, recall) and report position errors of about 0.04 m [6] and 0.43-0.62 m [9]. No study compares capture devices on the same space ([9] used an Insta360 X3 and an X4, each in a different building).
-- B Detection of building assets: fine-tuning needs labels per type ([9] fine-tunes YOLOv8 on its own dataset); open-vocabulary detection avoids it, with mixed results: precision at most 0.02 on MEP elements [5], all 16 exit signs found per instance [6].
-- C Identifying each asset once and localising it: tracking vs lifting detections into 3D with SfM poses; [9] counts by clustering the labelled point cloud.
-- D Floor layout from video: learned layout models (e.g. SpatialLM 1.1 weights, CC BY-NC 4.0) vs depth fusion with a Manhattan outline.
-- E Research gap: per-asset evaluations exist for one class with open-vocabulary detection and a professional mobile mapper [6], and for a fine-tuned detector on 360° walkthrough video [9]; neither compares devices. Not evaluated: several asset types without training data, on local hardware, and the effect of the consumer capture device (smartphone, smart glasses, 360° camera) on the same walk.
+Section II also shows that no study has evaluated such a pipeline on several asset types without training data while comparing consumer capture devices on the same space. The objectives of this study are to define requirements and metrics for video-based inventory support, to identify approaches that can meet them, to combine these approaches into a pipeline that identifies and localises assets, and to evaluate the pipeline in real buildings. The study contributes (1) a local pipeline that turns one walkthrough video into asset locations with a photo of each found asset, together with its results on three scenes and three consumer devices as a baseline, and (2) an evaluation pipeline, consisting of a capture protocol, ground truth, per-point labelling and metrics, that can be reused to compare other detection and reconstruction methods.
 
-III. Methods (verified against code, runs and results on 10-12-2026)
-- A Requirements and metrics (SQ1): scope: asset types, their number, and approximate relative positions. Design choices: video as the only input [1], commercially licensed models, local processing. Requirements and metrics:
-  - Asset types and count per scene: precision and recall after labelling every detected point.
-  - Local processing and commercial licences: met by design.
-  - Handheld or wearable video: three consumer devices, same route.
-  - Processing time per video.
-- B Pipeline (SQ3): Fig. 1; one command, six steps:
+# II. Related Work
 
-![Fig. 1. Pipeline from one walkthrough video to the abstract model (steps 1-6) and the evaluation pipeline (dashed).](figures/pipeline.png)
+## A. Asset information from captured data
 
-  - Frames: 10 fps (360°: 5 fps, 12 perspective views per frame).
-  - Camera poses: COLMAP (360°: global mapper).
-  - Detection: SAM 3, asset type name as text prompt.
-  - Asset location: point closest to the rays through the box centres of a track; nearby points of one type merged.
-  - Floor outline: MoGe-2 depth fused with the camera poses, rectilinear outline.
-  - Viewer: browser page with outline, asset points, photos, counts.
-- C Evaluation design (SQ4): 3 scenes x 3 devices; 7 asset types (ceiling light not scored); hand-counted ground truth of 59 assets; every detected point labelled correct, duplicate or false positive; measures: precision, recall, pose coverage, outline area, processing time.
+Earlier work has added assets to building models from several kinds of captured data. The study in [7] combines laser scans with image recognition to add small objects such as sockets, switches and signs, since small elements are detected much less reliably in point clouds than in images. The study in [8] detects exit signs in the point cloud and 135 panoramas of a professional mobile mapper. The study in [9] reconstructs firefighting assets from handheld 360° walkthrough video, and the study in [10] detects indoor assets in 360° video taken from a drone.
 
-IV. Results (detail fixed later)
-- A Asset detection per device (precision, recall).
-- B Asset detection per asset type.
-- C Camera poses and floor outline.
-- D Processing time.
-- (E Requirements met / partly / not met: here or in Discussion; open.)
+Only two of these studies evaluate per physical asset with precision and recall: [8] on 16 exit signs and [9] on 124 assets in its second case. They report position errors of about 0.04 m for signs against a clear background [8] and a mean error of 0.43 m to 0.62 m [9]. The study in [10] scores 2D masks and rendered 2D boxes instead of individual assets. None of the studies compares capture devices on the same space; [9] used an Insta360 X3 and an X4, but each in a different building.
 
-V. Discussion
-- A Interpretation: answer to the main question; which assets the approach finds reliably and why; device trade-off; main error sources (false positives, duplicates of large objects, small fixtures, outline). Related findings: safety assets found reliably, as exit signs in [6]; wall sockets missed, [6] found only 70 % of power outlets visible in its data (hidden by furniture); merging errors of nearby or large objects, [9] lost extinguisher recall when two adjacent extinguishers were clustered into one.
-- B Limitations: sample size, one annotator, position accuracy not measured, single run per video.
-- C Future work: derived from the error sources.
+## B. Detection of building assets
 
-VI. Conclusion: answer to the main question in one paragraph; no new information, no references.
+Building assets can be detected with a fine-tuned detector or with open-vocabulary prompts. Fine-tuning requires labelled examples of every asset type, and [9] fine-tunes YOLOv8 on its own dataset of 15 classes. Open-vocabulary detection skips this step, but the reported results vary widely. For MEP elements recorded by a ground robot, a fine-tuned YOLO11 model reached a precision of 0.87, while three open-vocabulary models without fine-tuning stayed at or below 0.02 [11]. For exit signs, on the other hand, a text prompt found all 16 signs in [8], at a precision of 48.48 % with a confidence threshold of 0.7. Raising the threshold to 0.8 increased the precision to 83.33 % and lowered the recall to 93.75 %.
 
-Open questions:
-- Q1. Requirements: Methods A (as above) or end of Introduction?
-- Q2. Requirements check (met / not met): Results or Discussion?
-- Q3. Anything missing or in the wrong place?
+## C. Identifying each asset once and localising it
 
-Data issues found (to resolve before writing Results):
-- S25 resolution: data/scenes.csv says 3840x2160; capture instructions say 1080p. Pipeline scales to <=1920 px.
-- Count-based pooled precision from current results/scenes-scores.csv: S25 0.82, glasses 0.72, Insta360 0.32 (0.79 in the activity log used the older ground truth with 58 assets).
-- 12 views (downward added): wall sockets scene001 5 -> 5, scene002 2 -> 6 (GT 8), scene003 6 -> 7 (GT 0); not hand-labelled, so "did not help" holds only for scene001.
+Because a video shows the same asset in many frames, the detections have to be grouped into one record per asset. One way is to track objects through the image sequence; SAM 3 gives each object an identity across video frames [5]. Another way is to lift 2D predictions onto 3D instances in a reconstructed point cloud [12], [13]. The study in [9] counts assets by clustering its labelled point cloud. In every case, camera poses are needed to place an asset in space, and SfM provides them [6], [14].
+
+## D. Floor layout from video
+
+Asset positions are easier to interpret when they are shown on a floor layout. Learned layout models such as SpatialLM [15] are one option, but the released SpatialLM 1.1 weights carry a non-commercial licence (CC BY-NC 4.0). Another option is a monocular model that estimates metric geometry from single images [16], fused with the SfM camera poses into a room scan from which an outline can be derived.
+
+## E. Research gap
+
+Per-asset evaluations exist for a single asset type with open-vocabulary detection and a professional mobile mapper [8], and for a fine-tuned detector on handheld 360° walkthrough video [9]. Both use one capture device. To the best of the author's knowledge, no study has evaluated a pipeline without training data on several asset types on local hardware, and none has measured how the choice of consumer capture device (smartphone, smart glasses or 360° camera) affects the result on the same walk.
+
+# III. Methods
+
+## A. Requirements and metrics
+
+The requirements come from the setting of building inventory inspections. The output has to be an asset list with the count and the approximate position of each asset per type, plus a photo of each asset so that an inspector can check it. The only input is one walkthrough video of a floor, without a floor plan, since low-cost capture is the reason for this study [1], [4]. All processing runs on a local workstation, so that building data does not leave the premises. The correctness of the asset list is measured with precision and recall after every detected point has been labelled by hand. Suitability for handheld and wearable capture is tested by recording the same route with three consumer devices.
+
+## B. Pipeline
+
+One command converts a video into an abstract model of the floor in six steps (Fig. 1).
+
+![Fig. 1. Pipeline from one walkthrough video to the abstract model. Steps 1 to 6 turn the video into a floor outline and one point with a photo per detected asset; the dashed evaluation pipeline compares these points with a hand-counted ground truth to compute the metrics.](figures/pipeline.png)
+
+1. *Frames.* Frames are extracted at 10 fps and scaled to at most 1920 px wide. A 360° video is sampled at 5 fps, and each frame is rendered as 12 overlapping perspective views of 90° x 90°, in four yaw directions at pitches of -35°, 0° and +35°.
+2. *Camera poses.* COLMAP [6] estimates the camera poses from every fourth frame. For 360° video, the views of all frames are posed with the global mapper [14]. In a 26 s test clip, the incremental mapper split the frames into 17 separate models, whereas the global mapper placed all 259 frames in one model.
+3. *Detection.* SAM 3 [5] detects and tracks each asset type, using the type name as the text prompt and one process per type. For 360° video, detection runs on the eight level and upward views.
+4. *Asset location.* Each SAM 3 track becomes one asset point: the least-squares point closest to the rays from the camera centres through the box centres of the track. Tracks are dropped when fewer than 5 of their frames have a pose, when their rays are nearly parallel or when the median distance between the rays and the point exceeds 0.5 m. Points of the same type closer than 0.5 m to each other are merged into one asset. The frame with the largest box of the track is kept as the photo of the asset.
+5. *Floor outline.* Depth from MoGe-2 [16] is fused with the camera poses into a room scan in metres, and a rectilinear outline is derived from it. The asset points are moved into this frame with a similarity transform fitted to the camera positions.
+6. *Viewer.* A browser page shows the room scan, the outline, the asset points with their photos and the count per type.
+
+SAM 3 was chosen as the detector after an earlier test on six videos with nine fire extinguishers. YOLOE [17] with BoT-SORT tracking counted 14 extinguishers, 5 of them duplicates. SAM 3 counted 8 and drew a box around an extinguisher in 968 of the 1,303 frames, against 675 frames for YOLOE.
+
+## C. Evaluation design
+
+Three scenes were recorded on 8 December 2026: a lecture podium in a university building (scene001), an office space in a university building (scene002) and a basement hall in an office building (scene003). Each scene was recorded once with each of three devices along the same route, which started and ended at the same point (Table I). The walks were done at about half the normal walking speed with slow turns, entering every room and turning once inside it.
+
+TABLE I. Capture devices and recorded videos
+
+| Device | Holding | Resolution | Frame rate | Video length |
+|---|---|---|---|---|
+| Samsung Galaxy S25 | Chest height, tilted slightly upward | 3840 x 2160 | 30 fps | 157-351 s |
+| Ray-Ban Meta glasses | Worn; head turned toward the ceiling in each room | 1504-1552 x 2016-2064 (portrait) | 30 fps | 169-301 s |
+| Insta360 X6 | Selfie stick above the head | 3840 x 1920 (equirectangular) | 30 fps | 117-294 s |
+
+Seven asset types were scored: fire extinguisher, fire hose reel, emergency exit sign, security camera, interior door, light switch and wall socket. Ceiling lights were detected as well but not scored, because many lamps hang at the edge of the region of interest and could not be counted reliably by hand. The ground truth is a hand count per type inside the region of interest, meaning the rooms and corridors the walk enters, with a double door counted as one door. It contains 59 assets (Table II), and each of them appears in every video.
+
+TABLE II. Ground truth per scene
+
+| Asset type | scene001 | scene002 | scene003 | Total |
+|---|---|---|---|---|
+| Fire extinguisher | 0 | 1 | 1 | 2 |
+| Fire hose reel | 0 | 1 | 1 | 2 |
+| Emergency exit sign | 0 | 1 | 1 | 2 |
+| Security camera | 1 | 1 | 1 | 3 |
+| Interior door | 1 | 4 | 7 | 12 |
+| Light switch | 0 | 2 | 0 | 2 |
+| Wall socket | 28 | 8 | 0 | 36 |
+| Total | 30 | 18 | 11 | 59 |
+
+Every detected asset point was labelled by hand from its photo as correct, duplicate (a further point on an asset that already has a correct point) or false positive. Precision is the number of correct points divided by the number of detected points, and recall is the number of correct points divided by the ground-truth count. When a type has more correct points than ground-truth assets, the surplus is counted as false positives. Wall sockets make up 36 of the 59 assets, so the pooled scores are also reported without them.
+
+# IV. Results
+
+## A. Asset detection per device
+
+Table III shows the pooled results per device. The S25 has the highest precision (0.57), and the Insta360 has the highest recall (0.42). The Insta360 also produces more than three times as many points as the S25 (95 against 28), 16 of which are duplicates and 54 false positives. When wall sockets are left out, recall rises to 0.65 for the S25, 0.61 for the glasses and 0.96 for the Insta360, which then finds 22 of the remaining 23 assets.
+
+TABLE III. Pooled results per device over the three scenes (59 assets)
+
+| Device | Detected | Correct | Duplicate | False positive | Precision | Recall | Recall without sockets (23 assets) |
+|---|---|---|---|---|---|---|---|
+| Samsung Galaxy S25 | 28 | 16 | 1 | 11 | 0.57 | 0.27 | 0.65 |
+| Ray-Ban Meta glasses | 36 | 15 | 0 | 21 | 0.42 | 0.25 | 0.61 |
+| Insta360 X6 | 95 | 25 | 16 | 54 | 0.26 | 0.42 | 0.96 |
+
+The scenes give very different results. In scene003, which has no wall sockets, the S25 reaches a precision of 0.80 and a recall of 0.73, and the Insta360 finds all 11 assets at a precision of 0.20. In scene001, where 28 of the 30 assets are wall sockets, no device gets above a recall of 0.10.
+
+## B. Asset detection per asset type
+
+Table IV breaks the results down by asset type. Fire extinguishers, fire hose reels and emergency exit signs are found in every video that contains them, on all three devices, although each type has only two instances per device. Wall sockets are almost never found: 1 of 36 with the S25 and with the glasses, and 3 of 36 with the Insta360. Interior doors account for 14 of the 16 Insta360 duplicates.
+
+TABLE IV. Recall (correct / ground truth) and precision per asset type, pooled over the scenes
+
+| Asset type | S25 recall | Glasses recall | Insta360 recall | S25 precision | Glasses precision | Insta360 precision |
+|---|---|---|---|---|---|---|
+| Fire extinguisher | 2/2 | 2/2 | 2/2 | 0.67 | 0.67 | 0.50 |
+| Fire hose reel | 2/2 | 2/2 | 2/2 | 1.00 | 1.00 | 1.00 |
+| Emergency exit sign | 2/2 | 2/2 | 2/2 | 0.67 | 0.50 | 0.18 |
+| Security camera | 1/3 | 2/3 | 3/3 | 0.50 | 0.67 | 0.30 |
+| Interior door | 8/12 | 5/12 | 12/12 | 0.57 | 0.29 | 0.25 |
+| Light switch | 0/2 | 1/2 | 1/2 | - | 0.50 | 0.14 |
+| Wall socket | 1/36 | 1/36 | 3/36 | 0.25 | 0.20 | 0.23 |
+
+# V. Discussion
+
+## A. Interpretation
+
+Without any training data, the pipeline finds distinctive safety assets in consumer walkthrough video, but it does not yet produce a complete inventory. Fire extinguishers, fire hose reels and exit signs were found with every device, in line with the complete recall for exit signs reported with an open-vocabulary prompt in [8]. Small fixtures are the main weakness, as almost no wall sockets were found.
+
+The capture device mainly shifts the balance between recall and precision. The 360° camera covers more directions per frame than the other two devices, which is the most likely reason for its high recall without sockets (0.96). It also gives the most false positives and duplicates. Most duplicates are doors: for a large object, the box centre falls on a different part of the object from each viewpoint, so the points of one door can end up more than the 0.5 m merge distance apart. The study in [9] describes the opposite problem, where two fire extinguishers next to each other were clustered into one and the extinguisher recall dropped to 50 %. A single merge distance therefore does not suit both large and small assets. The S25 gives the cleanest list, and the glasses fall between the two other devices.
+
+## B. Limitations
+
+The evaluation covers three scenes with 59 assets, recorded on one day by one person, and each video was processed only once. The safety asset types have only two instances per device, so their complete recall is not a reliable estimate. Wall sockets dominate the ground truth and pull the pooled recall down, which is why the results are also given per type and without sockets. All detected points were labelled by one person from their photos. Ceiling lights and further asset types were not scored, and the position accuracy of the asset points was not measured.
+
+## C. Future work
+
+Each of the main error sources points to a next step. A merge distance per asset type or object size could remove the door duplicates, downward views or a lower camera position could help with wall sockets, and a confidence threshold or a second check could reduce false positives. Measuring the position error, recording more scenes with more instances per type and adding a second annotator would make the results more reliable. Because the evaluation pipeline is reusable, other detectors, such as a fine-tuned model, can be compared on the same videos.
+
+# VI. Conclusion
+
+A local pipeline that turns one consumer walkthrough video into an asset list with photos finds distinctive safety assets on all three tested devices without any training data, but it misses almost all wall sockets. The smartphone produces the most precise list. The 360° camera finds nearly every asset apart from sockets, at the cost of many duplicates and false positives. The evaluation pipeline provides a baseline against which other detection and reconstruction methods can be compared.
+
+# References
+
+[1] R. Volk, J. Stengel, and F. Schultmann, "Building information modeling (BIM) for existing buildings: Literature review and future needs," *Automation in Construction*, vol. 38, pp. 109-127, 2014, doi: 10.1016/j.autcon.2013.10.023.
+
+[2] M. P. Gallaher, A. C. O'Connor, J. L. Dettbarn, Jr., and L. T. Gilday, "Cost analysis of inadequate interoperability in the U.S. capital facilities industry," National Institute of Standards and Technology, Gaithersburg, MD, USA, Rep. NIST GCR 04-867, Aug. 2004.
+
+[3] N. Montás-Laracuente *et al.*, "A systematic review of artificial intelligence for capturing real-world structures into building information modelling," *Journal of Building Engineering*, vol. 113, Art. no. 114093, 2025, doi: 10.1016/j.jobe.2025.114093.
+
+[4] N. Abreu, A. Pinto, A. Matos, and M. Pires, "Procedural point cloud modelling in scan-to-BIM and scan-vs-BIM applications: A review," *ISPRS International Journal of Geo-Information*, vol. 12, no. 7, Art. no. 260, 2023, doi: 10.3390/ijgi12070260.
+
+[5] N. Carion *et al.*, "SAM 3: Segment anything with concepts," arXiv preprint arXiv:2511.16719, 2025.
+
+[6] J. L. Schönberger and J.-M. Frahm, "Structure-from-motion revisited," in *Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR)*, 2016.
+
+[7] Y. Pan, A. Braun, I. Brilakis, and A. Borrmann, "Enriching geometric digital twins of buildings with small objects by fusing laser scanning and AI-based image recognition," *Autom. Constr.*, vol. 140, Art. no. 104375, 2022, doi: 10.1016/j.autcon.2022.104375.
+
+[8] S. De Geyter, M. Bassier, H. De Winter, and M. Vergauwen, "Object detection and localisation for BIM enrichment," *Int. Arch. Photogramm. Remote Sens. Spatial Inf. Sci.*, vol. XLVIII-1/W2-2023, 2023, doi: 10.5194/isprs-archives-XLVIII-1-W2-2023-155-2023.
+
+[9] Y. Wen, Y. Qiao, C. C. Lam, I. Brilakis, S. Lee, and M. O. Wong, "Semantic BIM enrichment for firefighting assets: Fire-ART dataset and panoramic image-based 3D reconstruction," arXiv preprint arXiv:2511.01399, 2025.
+
+[10] M. Tang and A. Zakhor, "Indoor asset detection in large scale 360° drone-captured imagery via 3D Gaussian splatting," in *Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. Workshops (3DMV)*, 2026. [Online]. Available: https://arxiv.org/abs/2604.05316
+
+[11] A. Abdalwhab, A. Imran, S. Heydarian, I. Iordanova, and D. St-Onge, "Are open-vocabulary models ready for detection of MEP elements on construction sites," in *Proc. 42nd Int. Symp. Autom. Robot. Constr. (ISARC)*, 2025.
+
+[12] A. Takmaz, E. Fedele, R. W. Sumner, M. Pollefeys, F. Tombari, and F. Engelmann, "OpenMask3D: Open-vocabulary 3D instance segmentation," in *Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)*, 2023. [Online]. Available: https://arxiv.org/abs/2306.13631
+
+[13] M. E. A. Boudjoghra *et al.*, "Open-YOLO 3D: Towards fast and accurate open-vocabulary 3D instance segmentation," in *Proc. Int. Conf. Learn. Represent. (ICLR)*, 2025. [Online]. Available: https://arxiv.org/abs/2406.02548
+
+[14] L. Pan, D. Baráth, M. Pollefeys, and J. L. Schönberger, "Global structure-from-motion revisited," in *Proc. Eur. Conf. Comput. Vis. (ECCV)*, 2024. [Online]. Available: https://arxiv.org/abs/2407.20219
+
+[15] Y. Mao *et al.*, "SpatialLM: Training large language models for structured indoor modeling," in *Advances in Neural Information Processing Systems (NeurIPS)*, 2025. [Online]. Available: https://arxiv.org/abs/2506.07491
+
+[16] R. Wang *et al.*, "MoGe-2: Accurate monocular geometry with metric scale and sharp details," in *Advances in Neural Information Processing Systems (NeurIPS)*, 2025. [Online]. Available: https://arxiv.org/abs/2507.02546
+
+[17] A. Wang, L. Liu, H. Chen, Z. Lin, J. Han, and G. Ding, "YOLOE: Real-time seeing anything," in *Proc. IEEE/CVF Int. Conf. Comput. Vis. (ICCV)*, 2025. [Online]. Available: https://arxiv.org/abs/2503.07465
