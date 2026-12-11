@@ -128,3 +128,15 @@ https://acttwo.cv/gwm-worlds-2
 
 ## PolaRiS: Scalable Real-to-Sim Evaluations for Generalist Robot Policies
 https://polaris-evals.github.io/
+
+## Newton Physics Engine
+https://developer.nvidia.com/newton-physics
+
+## Nvidia Nvblox
+https://nvidia-isaac-ros.github.io/concepts/scene_reconstruction/nvblox/index.html
+
+## Textbook PDFs dmx website online resources from Edwin
+https://dmx.e3n.nl/
+
+## MVSFormer++: Revealing the Devil in Transformer's Details for Multi-View Stereo - Edwin Student Affix
+https://github.com/maybeLx/MVSFormerPlusPlus
