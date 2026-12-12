@@ -26,15 +26,15 @@ header-includes:
 
 # I. Introduction
 
-Building maintenance relies on knowing which assets a building contains and where they are. For existing buildings this information is often incomplete, obsolete or fragmented, and most existing buildings have no building information model at all [1].
+Building maintenance relies on knowing which assets a building contains and where they are. In many existing buildings this information is incomplete, obsolete or fragmented, which can cause time loss or cost increases in maintenance. The majority of existing buildings is not yet maintained with BIM [1].
 
-Missing asset information has to be collected on site, which is expensive. Inadequate interoperability was estimated to cost the US capital facilities industry $15.8 billion in 2002. Owners and operators carried two-thirds of that cost, and the lack of reliable as-built information leads to repeated surveys [2].
+Missing or unreliable asset information can lead to measuring and recording on site again what the building contains. Inadequate interoperability, the failure to exchange and manage building information such as asset data across systems, was estimated to cost the US capital facilities industry $15.8 billion in 2002. Owners and operators carried two-thirds of that cost, most of it during operation and maintenance [2].
 
-Laser scanning reduces part of the manual work, but turning scans into building models (scan-to-BIM) is costly and still mainly manual [1], as well as time-consuming and labour-intensive [3]. Cameras cost far less than laser scanners, even though photogrammetry is less accurate [4]. A walkthrough video recorded with a consumer device is therefore an attractive low-cost input for an asset inventory.
+Laser scanning is widely used to measure buildings, but turning scans into building models (scan-to-BIM) is costly and still mainly manual [1], as well as time-consuming and labour-intensive [3]. Cameras are cheaper than laser scanners, even though photogrammetry is less accurate [4]. A walkthrough video recorded with a consumer device is therefore an attractive low-cost input for an asset inventory.
 
-Pretrained models now make it possible to go from such a video to an asset list without collecting training data. Open-vocabulary models detect, segment and track objects named in a text prompt [5], and SfM recovers the camera poses from the frames [6]. It is still unclear whether these models give a reliable inventory of building assets, as the mixed evidence in Section II shows.
+Pretrained open-vocabulary models now detect, segment and track objects named in a text prompt, also on datasets they were not trained on [5], and SfM recovers the camera poses from the frames [6]. It is still unclear whether these models give a reliable inventory of building assets, as the mixed evidence in Section II shows.
 
-Section II also shows that no study has evaluated such a pipeline on several asset types without training data while comparing consumer capture devices on the same space. The objectives of this study are to define requirements and metrics for video-based inventory support, to identify approaches that can meet them, to combine these approaches into a pipeline that identifies and localises assets, and to evaluate the pipeline in real buildings. The study contributes (1) a local pipeline that turns one walkthrough video into asset locations with a photo of each found asset, together with its results on three scenes and three consumer devices as a baseline, and (2) an evaluation pipeline, consisting of a capture protocol, ground truth, per-point labelling and metrics, that can be reused to compare other detection and reconstruction methods.
+Section II also shows that existing per-asset evaluations [8], [9] cover one asset type or need a trained detector, and that no study has evaluated such a pipeline on several asset types without training data while comparing consumer capture devices on the same space. The objectives of this study are to define requirements and metrics for video-based inventory support, to identify approaches that can meet them, to combine these approaches into a pipeline that identifies and localises assets, and to evaluate the pipeline in real buildings. The study contributes (1) a local pipeline that uses open-vocabulary detection instead of a trained detector to turn one walkthrough video into asset locations with a photo of each found asset, together with its results on three scenes and three consumer devices as a baseline, and (2) an evaluation pipeline, consisting of a capture protocol, ground truth, per-point labelling and metrics, that can be reused to compare other detection and reconstruction methods.
 
 # II. Related Work
 
@@ -56,9 +56,9 @@ Because a video shows the same asset in many frames, the detections have to be g
 
 Asset positions are easier to interpret when they are shown on a floor layout. Learned layout models such as SpatialLM [15] are one option, but the released SpatialLM 1.1 weights carry a non-commercial licence (CC BY-NC 4.0). Another option is a monocular model that estimates metric geometry from single images [16], fused with the SfM camera poses into a room scan from which an outline can be derived.
 
-## E. Research gap
+## E. Summary
 
-Per-asset evaluations exist for a single asset type with open-vocabulary detection and a professional mobile mapper [8], and for a fine-tuned detector on handheld 360° walkthrough video [9]. Both use one capture device. To the best of the author's knowledge, no study has evaluated a pipeline without training data on several asset types on local hardware, and none has measured how the choice of consumer capture device (smartphone, smart glasses or 360° camera) affects the result on the same walk.
+Per-asset evaluations exist for a single asset type with open-vocabulary detection and a professional mobile mapper [8], and for a fine-tuned detector on handheld 360° walkthrough video [9]. Neither compares capture devices on the same route. To the best of the author's knowledge, no study has evaluated a pipeline without training data on several asset types on local hardware, and none has measured how the choice of consumer capture device (smartphone, smart glasses or 360° camera) affects the result on the same walk.
 
 # III. Methods
 
