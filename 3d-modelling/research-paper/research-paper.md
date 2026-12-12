@@ -1,10 +1,3 @@
----
-
-header-includes:
-  - \usepackage{lineno}
-  - \linenumbers
----
-
 <!-- pandoc research-paper.md -o research-paper.pdf --pdf-engine=xelatex -V geometry:margin=2.5cm -->
 
 # Title: Open-vocabulary detection on consumer walkthrough video finds safety assets but misses wall sockets
@@ -28,13 +21,13 @@ header-includes:
 
 ## A. Background
 
-Building maintenance depends on accurate information about the components installed in a building and their locations. In maintenance, such a component is called an asset: a building element or piece of equipment that is inspected and maintained, such as a fire extinguisher, an exit sign, or a wall socket. In many existing buildings asset information is incomplete, obsolete or fragmented, which can cause time loss or cost increases in maintenance. The majority of existing buildings is not yet maintained with BIM, the digital model in which such maintenance information can be stored [1].
+Building maintenance depends on accurate information about the components installed in a building and their locations. In maintenance, such a component is called an asset: a building element or piece of equipment that is inspected and maintained, such as a fire extinguisher, an exit sign, or a wall socket. In many existing buildings asset information is incomplete, obsolete or fragmented, which can cause time loss or cost increases in maintenance. The majority of existing buildings is not yet maintained with building information modeling (BIM), the digital  model in which such maintenance information can be stored [1].
 
 Missing or unreliable asset information can lead to measuring and recording on site again what the building contains. Inadequate interoperability, the failure to exchange and manage building information such as asset data across systems, was estimated to cost the US capital facilities industry $15.8 billion in 2002. Owners and operators carried two-thirds of that cost, most of it during operation and maintenance [2].
 
-For measuring a building, laser scanning is widely used, but turning scans into building models (scan-to-BIM) is costly and still mainly manual [1], as well as time-consuming and labour-intensive [3]. Cameras are cheaper than laser scanners, even though photogrammetry is less accurate [4]. Images also have an advantage for small elements, which are detected significantly less reliably in point clouds than in images [5]. A walkthrough video recorded with a consumer device is therefore an attractive low-cost input for an asset inventory.
+For measuring a building, laser scanning is widely used, but turning scans into building models (scan-to-BIM) is costly and still mainly manual [1], as well as time-consuming and labour-intensive [3]. Cameras are cheaper than laser scanners, even though measuring 3D geometry from images is less accurate [4]. Images also have an advantage for small elements, which are detected significantly less reliably in point clouds than in images [5]. A walkthrough video recorded with a consumer device is therefore an attractive low-cost input for an asset inventory.
 
-Pretrained open-vocabulary models now detect, segment and track objects named in a text prompt, also on datasets they were not trained on [5], and SfM recovers the camera poses from the frames [6]. It is still unclear whether these models give a reliable inventory of building assets, as the mixed evidence in Section II shows.
+Pretrained open-vocabulary models now detect, segment and track objects named in a text prompt, also on datasets they were not trained on [6], and structure from motion (SfM) recovers the camera pose (i.e., the position and orientation of the camera) in each frame [7]. It is still unclear whether these models give a reliable inventory of building assets, as the mixed evidence in Section II shows.
 
 Section II also shows that existing per-asset evaluations [8], [9] cover one asset type or need a trained detector, and that no study has evaluated such a pipeline on several asset types without training data while comparing consumer capture devices on the same space. The objectives of this study are to define requirements and metrics for video-based inventory support, to identify approaches that can meet them, to combine these approaches into a pipeline that identifies and localises assets, and to evaluate the pipeline in real buildings. The study contributes (1) a local pipeline that uses open-vocabulary detection instead of a trained detector to turn one walkthrough video into asset locations with a photo of each found asset, together with its results on three scenes and three consumer devices as a baseline, and (2) an evaluation pipeline, consisting of a capture protocol, ground truth, per-point labelling and metrics, that can be reused to compare other detection and reconstruction methods.
 
