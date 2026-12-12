@@ -26,11 +26,13 @@ header-includes:
 
 # I. Introduction
 
-Building maintenance relies on knowing which assets a building contains and where they are. In many existing buildings this information is incomplete, obsolete or fragmented, which can cause time loss or cost increases in maintenance. The majority of existing buildings is not yet maintained with BIM [1].
+## A. Background
+
+Building maintenance depends on accurate information about the components installed in a building and their locations. In maintenance, such a component is called an asset: a building element or piece of equipment that is inspected and maintained, such as a fire extinguisher, an exit sign, or a wall socket. In many existing buildings asset information is incomplete, obsolete or fragmented, which can cause time loss or cost increases in maintenance. The majority of existing buildings is not yet maintained with BIM, the digital model in which such maintenance information can be stored [1].
 
 Missing or unreliable asset information can lead to measuring and recording on site again what the building contains. Inadequate interoperability, the failure to exchange and manage building information such as asset data across systems, was estimated to cost the US capital facilities industry $15.8 billion in 2002. Owners and operators carried two-thirds of that cost, most of it during operation and maintenance [2].
 
-Laser scanning is widely used to measure buildings, but turning scans into building models (scan-to-BIM) is costly and still mainly manual [1], as well as time-consuming and labour-intensive [3]. Cameras are cheaper than laser scanners, even though photogrammetry is less accurate [4]. A walkthrough video recorded with a consumer device is therefore an attractive low-cost input for an asset inventory.
+For measuring a building, laser scanning is widely used, but turning scans into building models (scan-to-BIM) is costly and still mainly manual [1], as well as time-consuming and labour-intensive [3]. Cameras are cheaper than laser scanners, even though photogrammetry is less accurate [4]. Images also have an advantage for small elements, which are detected significantly less reliably in point clouds than in images [5]. A walkthrough video recorded with a consumer device is therefore an attractive low-cost input for an asset inventory.
 
 Pretrained open-vocabulary models now detect, segment and track objects named in a text prompt, also on datasets they were not trained on [5], and SfM recovers the camera poses from the frames [6]. It is still unclear whether these models give a reliable inventory of building assets, as the mixed evidence in Section II shows.
 
@@ -172,11 +174,11 @@ A local pipeline that turns one consumer walkthrough video into an asset list wi
 
 [4] N. Abreu, A. Pinto, A. Matos, and M. Pires, "Procedural point cloud modelling in scan-to-BIM and scan-vs-BIM applications: A review," *ISPRS International Journal of Geo-Information*, vol. 12, no. 7, Art. no. 260, 2023, doi: 10.3390/ijgi12070260.
 
-[5] N. Carion *et al.*, "SAM 3: Segment anything with concepts," arXiv preprint arXiv:2511.16719, 2025.
+[5] Y. Pan, A. Braun, I. Brilakis, and A. Borrmann, "Enriching geometric digital twins of buildings with small objects by fusing laser scanning and AI-based image recognition," *Autom. Constr.*, vol. 140, Art. no. 104375, 2022, doi: 10.1016/j.autcon.2022.104375.
 
-[6] J. L. Schönberger and J.-M. Frahm, "Structure-from-motion revisited," in *Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR)*, 2016.
+[6] N. Carion *et al.*, "SAM 3: Segment anything with concepts," arXiv preprint arXiv:2511.16719, 2025.
 
-[7] Y. Pan, A. Braun, I. Brilakis, and A. Borrmann, "Enriching geometric digital twins of buildings with small objects by fusing laser scanning and AI-based image recognition," *Autom. Constr.*, vol. 140, Art. no. 104375, 2022, doi: 10.1016/j.autcon.2022.104375.
+[7] J. L. Schönberger and J.-M. Frahm, "Structure-from-motion revisited," in *Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR)*, 2016.
 
 [8] S. De Geyter, M. Bassier, H. De Winter, and M. Vergauwen, "Object detection and localisation for BIM enrichment," *Int. Arch. Photogramm. Remote Sens. Spatial Inf. Sci.*, vol. XLVIII-1/W2-2023, 2023, doi: 10.5194/isprs-archives-XLVIII-1-W2-2023-155-2023.
 
