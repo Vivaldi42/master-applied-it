@@ -41,14 +41,14 @@ Both detector types are compared directly in [10], but only per bounding box in 
 
 Choosing between a trained and an open-vocabulary detector is a trade-off. A fine-tuned closed-set detector works only for the classes it was trained on, so every asset type needs labeled examples [10]. Open-vocabulary detectors avoid this step, but the evidence on their accuracy is mixed. For MEP components, fine-tuned detectors still largely outperform them [10], while for exit signs an open-set detector found every instance [8].
 
-None of these studies evaluates open-vocabulary detection per asset for several asset types or compares consumer capture devices. The open-vocabulary detector in [8] is tested on exit signs alone, while the 15 asset types in [9] rely on a trained detector. Each study also records with one setup, and the setups differ in building, asset types and device, so the effect of the device cannot be isolated. To the best of the author's knowledge, no other published study addresses either point.
+None of these studies evaluates open-vocabulary detection per asset for several asset types or compares consumer capture devices. The open-vocabulary detector in [8] is tested on exit signs alone, while the 15 asset types in [9] rely on a trained detector. Each study also records every building with one device, and the studies differ in building, asset types and device, so the effect of the device cannot be isolated. To the best of the author's knowledge, no other published study addresses either point.
 
 ## C. Contributions
 
 To address both gaps, this study evaluates open-vocabulary detection per asset on several asset types and compares consumer capture devices on the same route. Its contributions are:
 
 1. **Asset detection pipeline without training data.** An on-premises pipeline turns one walkthrough video into a point and a photo per detected asset. Instead of a trained detector, it prompts SAM 3 [6] with the name of each asset type.
-2. **A reusable evaluation pipeline.** A capture protocol, a hand-counted ground truth, the labeling of every detected point and precision and recall. It is applied to 59 assets of seven types in three scenes, each recorded along the same route with a smartphone, smart glasses and a 360° camera. The results of the detection pipeline on these data serve as a baseline against which other detection and localization methods can be compared.
+2. **A reusable evaluation pipeline.** It consists of a capture protocol, a hand-counted ground truth, the labeling of every detected point and precision and recall. It is applied to 59 assets of seven types in three scenes, each recorded along the same route with a smartphone, smart glasses and a 360° camera. The results of the detection pipeline on these data serve as a baseline against which other detection and localization methods can be compared.
 
 The rest of the paper follows the order of the work. Section II describes the requirements, the pipeline and the evaluation design. Section III reports the results per device and per asset type. Section IV interprets the results, compares them with earlier studies and states the limitations and future work. Section V concludes the paper.
 
