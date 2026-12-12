@@ -140,3 +140,6 @@ https://dmx.e3n.nl/
 
 ## MVSFormer++: Revealing the Devil in Transformer's Details for Multi-View Stereo - Edwin Student Affix
 https://github.com/maybeLx/MVSFormerPlusPlus
+
+#  10 World Models & Simulation Technologies to Watch - AI video, but a good overview
+https://www.youtube.com/watch?v=QhkiJ0c4CVE
