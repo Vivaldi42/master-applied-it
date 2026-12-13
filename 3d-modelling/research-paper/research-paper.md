@@ -13,15 +13,16 @@ header-includes:
 
 | Term | Meaning |
 |---|---|
-| BIM | Building information modelling |
+| BIM | Building information modeling |
 | MEP | Mechanical, electrical and plumbing (building services) |
 | Camera pose | Position and orientation of the camera when a frame was recorded |
 | SfM | Structure from motion: camera poses and 3D points computed from overlapping images |
 | COLMAP | Open-source SfM software |
 | SAM 3 | Segment Anything Model 3, a model for open-vocabulary detection, segmentation and tracking |
-| Open-vocabulary detection | Detection of object types named in a text prompt, without training on labelled examples of those types |
-| Precision | Share of the detected asset points that are correct |
+| Open-vocabulary detection | Detection of object types named in a text prompt, without training on labeled examples of those types |
+| Precision | Share of the detected assets that are correct |
 | Recall | Share of the ground-truth assets that are found |
+| F1-score | Harmonic mean of precision and recall |
 
 # 1. Introduction
 
@@ -60,40 +61,9 @@ The rest of the paper follows the order of the work. Section 2 describes the des
 
 # 2. Methods
 
-<!-- METHODS SKELETON (2026-12-13). Process: one paragraph at a time: draft -> facts checked against files -> user reads for argument -> verified. Verified paragraphs are not reopened before the final pass. New findings for other sections go to the parking lot. Decisions: decisions.md 79-87.
-
-A. Design constraints
-- A1 What the use case demands: output, input, on-premises, licenses, devices. [verified]
-
-B. Evaluation pipeline
-- B1 Method under test is a replaceable step; Fig. 1. [verified]
-- B2 Capture protocol as a step list: before (ground truth count, start point), settings per device, during the walk (half speed, every room, turn once, ceiling in view, lens free). [verified]
-- B3 Ground truth and labeling rules: region of interest, double door = one, labels correct/duplicate/false positive from the photo. [verified]
-- B4 Metrics: TP/FP/FN, P, R, F1; processing time, peak GPU memory of SAM 3 detection, pose coverage. [verified]
-
-C. Evaluation data
-- C1 Scenes and devices, Table I; S25 recorded in 4K (protocol 1080p), 360° exported at 4K in the phone app. [verified]
-- C2 Seven scored asset types, ceiling lights excluded, Table II; wall-socket share. [verified]
-
-D. Detection pipeline
-- D1 Overview, Fig. 2, output = 3D floor model (define once). [draft]
-- D2 Six steps with full parameters. Missing: 360° views 1280 x 1280 px; non-360 exhaustive matching + incremental mapper; step 4 filters (2x median ray outliers, >= 90 % rays in front, spread ~2.6 deg, merge keeps point seen in most frames, photo 30 % margin, 400 px); step 5 (MoGe-2 every 4th posed frame, scale = median COLMAP/MoGe depth ratio, 2 cm voxels, Manhattan walls from 5 cm grid of wall points above 1.0 m); merge the MoGe-2 paragraph into step 5. [draft]
-- D Why COLMAP: background research -> [11] (standard tool) + BSD license [16]. [draft]
-- D3 Why SAM 3: YOLOE test and background research. [draft]
-- D4 Why grouping by tracks. [draft]
-- D5 Implementation: 2x RTX 4090, Ryzen 9 7950X, 128 GB RAM, pycolmap 4.2.1, MoGe-2 ViT-L normal, SAM 3 video predictor, eight prompts. [draft]
-
-Parking lot (not now)
-- IV-B Limitations: photo-based matching (no localization), single annotator, SAM 3 out-of-memory crashes (door recall of S25/glasses likely understated), per-video coordinate frame.
-- Contribution 2: "detection and localization methods" overclaims localization.
-- Availability statement (code and data on request) before References.
-- Results: add pose coverage, processing time, peak GPU memory; recount S25/glasses pose coverage.
-- Final pass: American spelling ("labelled"), A1 sentence on P/R -> point to II-B, PDF build.
--->
-
 ## 2.1 Design constraints
 
-The requirements were set with a company that performs building inventory inspections. The output has to be an asset list with the count and the approximate position of each asset per type, plus a photo of each asset so that an inspector can check it. The only input is one walkthrough video of a floor, without a floor plan, since low-cost video capture is the reason for this study [1], [4]. All processing runs on a local workstation, so that building data does not leave the premises. All models and code have a license for commercial use, so that a company can apply the pipeline in practice. The correctness of the asset list is measured with precision and recall after every detected point has been labelled by hand. Suitability for handheld and wearable capture is tested by recording the same route with three consumer devices.
+The requirements were set with a company that performs building inventory inspections. The output has to be an asset list with the count and the approximate position of each asset per type, plus a photo of each asset so that an inspector can check it. The only input is one walkthrough video of a floor, without a floor plan, since low-cost video capture is the reason for this study [1], [4]. All processing runs on a local workstation, so that building data does not leave the premises. All models and code have a license for commercial use, so that a company can apply the pipeline in practice. The correctness of the asset list is measured with standard detection metrics (Section 2.2.3). Suitability for handheld and wearable capture is tested by recording the same route with three consumer devices.
 
 ## 2.2 Evaluation pipeline
 
@@ -177,6 +147,13 @@ COLMAP was chosen for the camera poses because it is the standard tool for image
 All runs used one workstation with two NVIDIA GeForce RTX 4090 GPUs (24 GB each), an AMD Ryzen 9 7950X CPU, and 128 GB of RAM, with SAM 3 (facebook/sam3 checkpoint), COLMAP 4.3.0.dev0, pycolmap 4.2.1 for 360° video, and MoGe-2 (ViT-L).
 
 # 3. Results
+
+<!-- OPEN ITEMS (from Methods, 2026-12-13)
+- Results: 2-3 sentence intro; add F1, pose coverage, processing time, peak GPU memory; recount S25/glasses pose coverage from the COLMAP models; one number format in tables.
+- 4.2 Limitations: photo-based matching (no localization), single annotator, SAM 3 out-of-memory crashes (door recall of S25/glasses likely understated), per-video coordinate frame.
+- Contribution 2: "detection and localization methods" overclaims localization.
+- Availability statement (code and data on request) before References.
+-->
 
 ## 3.1 Asset detection per device
 

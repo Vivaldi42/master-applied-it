@@ -15,7 +15,7 @@
 % 1 frames
 \node[box, right=of video] (frames) {\textbf{1 Frames}\\FFmpeg; 360\textdegree: 12\\perspective views};
 % 2 poses (top) and 3 detection (bottom)
-\node[box, above right=3mm and 7mm of frames] (poses) {\textbf{2 Camera poses}\\COLMAP\\(360\textdegree: global mapper)};
+\node[box, above right=3mm and 7mm of frames] (poses) {\textbf{2 Camera poses}\\COLMAP};
 \node[box, below right=3mm and 7mm of frames] (detect) {\textbf{3 Detection}\\SAM 3, one text\\prompt per asset type};
 % 4 asset location and 5 floor outline
 \node[box, right=of detect] (assets) {\textbf{4 Asset location}\\rays through box centers,\\merge per type};
