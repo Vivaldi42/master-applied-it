@@ -49,9 +49,9 @@ It is divided into four sub-questions:
 3. **SQ3. Developing a solution.** How can these approaches be combined into a solution that identifies assets and associates them with reliable spatial locations?
 4. **SQ4. Evaluating the solution.** How effectively does the resulting solution meet the requirements under representative building conditions?
 
-The research questions stayed the same during the project, but the scope changed after experiment results and feedback (TABLE 1).
+The research questions stayed the same during the project, but the scope changed after experiment results and feedback (TABLE I).
 
-TABLE 1. Scope changes
+TABLE I. Scope changes
 
 | Date | Scope | Reason |
 |---|---|---|
@@ -69,7 +69,7 @@ TABLE 1. Scope changes
 ## 4. Conclusions
 
 1. **SQ1.** The solution outputs an asset list with count, position and photo per asset, from one video, processed on premises with commercially licensed software. It is measured with precision, recall, F1-score and processing time.
-2. **SQ2.** Suitable approaches are photogrammetry, visual SLAM, feed-forward reconstruction and Gaussian splatting for the geometry, and open-vocabulary detection, video segmentation and fine-tuned detectors for the assets (E3). Their main limitations are the unknown scale of a single camera, the need for training data of fine-tuned detectors and licenses that exclude commercial use.
+2. **SQ2.** Suitable approaches are photogrammetry, visual SLAM, feed-forward reconstruction and Gaussian splatting for the geometry, and open-vocabulary detection, video segmentation and fine-tuned detectors for the assets (E3). Their main limitations are the unknown scale of a single camera, the need for training data of fine-tuned detectors and licenses that exclude commercial use. Based on local processing, commercial license and expected quality, COLMAP and SAM 3 were recommended as the first methods to test.
 3. **SQ3.** A pipeline of SAM 3 and COLMAP turns one video from any of three consumer devices into a point and a photo per asset.
 4. **SQ4.** Distinctive safety assets were found with every device; small assets were mostly missed. The device shifts the balance between precision and recall.
 
@@ -79,63 +79,74 @@ TABLE 1. Scope changes
 
 ## 5. Process
 
-Structure per sub-question: method (ICT research method), what was done, decision with criteria, feedback that changed it, result. Results in short; details in the paper.
+The research followed the sub-questions in order: analysis (SQ1, SQ2), design and realization in iterations (SQ3) and evaluation (SQ4). Every transition between these steps was advice: the method selection after the analysis, the next design choice after each iteration and the recommendations after the evaluation (Section 7). Each step used methods of the ICT research methods framework [1]. Feedback from teachers and stakeholders was collected after each step and steered the next one (E5). The tables below name the method and strategy of each step, the feedback that shaped it and the learning outcome it shows.
 
 ### 5.1 SQ1: Requirements and Metrics
 
-- Requirements set with the company: field.
-- Requirements as in the paper (Section 2.1):
-  - output: asset list with count and approximate position per type, plus a photo per asset;
-  - input: one walkthrough video of a floor, no floor plan;
-  - processing on a local workstation;
-  - models and code licensed for commercial use;
-  - handheld and wearable capture, tested with three consumer devices.
-- Metrics as in the paper (Section 2.2.3):
-  - detection quality: precision, recall and F1 per asset type, as in related work;
-  - cost: processing time and peak GPU memory;
-  - pose coverage.
-- Learning outcomes: Software analysis (L4).
-- Evidence: E6.
+The requirements were set with the stakeholders, and the metrics were chosen from literature and revised when the results had to be compared with other studies.
+
+| Step | Method (strategy) | Steered by | Learning outcome |
+|---|---|---|---|
+| Stakeholder interviews on the inspection process | Interview (Field) | Intro meetings: gain more detailed context about the problem | Software analysis (L4) |
+| Problem analysis, approved by the stakeholders | Problem analysis (Field) | | Software analysis (L4) |
+| Requirements ranked by value for the client | Requirements prioritization (Workshop) | Rank the functions by their added value for the client | Software analysis (L4) |
+| Metrics justified from literature | Literature study (Library) | Justify the chosen metrics with a literature study | Software analysis (L4) |
+| Metrics aligned with related work | Peer review (Showroom) | Paper draft review: use standard metrics so results can be compared | Software analysis (L4) |
+
+- Evidence: E1, E2, E3, E5, E6.
 
 ### 5.2 SQ2: Approaches and Their Limitations
 
-- Background research: library.
-- Brief overview of algorithm families: photogrammetry and SfM, Gaussian splatting, feed-forward reconstruction, closed-set and open-vocabulary detection, semantic 3D mapping.
-- Criteria-based selection: commercial licence, on-premises, video-only input, no training data, run time.
-- Table: candidate x criteria x selected or excluded (e.g., SAM 3, YOLOE, COLMAP, GLOMAP, MoGe-2, SpatialLM, MASt3R).
-- Learning outcomes: Software analysis and advise (L4).
-- Evidence: E3.
+A long list of methods was reduced to a short list with criteria-based decision making. The outcome was advice on which methods to test first.
+
+| Step | Method (strategy) | Steered by | Learning outcome |
+|---|---|---|---|
+| Overview of method families per pipeline stage | Literature study (Library) | Explain the families of algorithms as a brief overview | Software analysis (L4) |
+| Interviews on 3D reconstruction of physical spaces | Expert interview (Library) | Explore how others solve the problem | Software analysis (L4) |
+| Review of reconstruction software and capture devices | Available product analysis (Library) | Compare the input devices | Hardware Interfacing analysis (L3) |
+| Criteria, scores from -- to ++, long list reduced to five methods per stage | Multi-criteria decision making (Workshop) | Midterm review: use criteria-based decision making | Software advise (L4) |
+| Ranked methods and design of the first experiment | Advice | | Software advise (L4), Hardware Interfacing advise (L3) |
+
+- Evidence: E3, E5.
 
 ### 5.3 SQ3: Developing a Solution
 
-Iterations in time order; each with its trigger, design choice and result. Choices followed from experiments: what worked was kept, what did not was dropped.
+The solution was built as an end-to-end prototype and refined in iterations. Each iteration was tested, its errors were analysed and the next design choice followed from what did and did not work. Demos to the stakeholders changed the scope twice (Section 3).
 
-1. Detection only (earlier iteration, not in the paper): SAM 3 counts, YOLOE comparison, focus on fire extinguishers. Lab.
-2. Count and localise (earlier iteration, not in the paper): COLMAP poses, asset points, Gaussian splat viewer, stakeholder demo. Lab, showroom.
-3. Abstract floor model (final pipeline, in the paper): one walk, floor outline, one point and photo per asset. Lab, workshop.
+| Iteration | Question | Methods (strategy) | Steered by |
+|---|---|---|---|
+| 1. Detection only | Can a detector count assets from video alone? | Prototyping (Workshop), A/B testing (Lab), root cause analysis (Workshop) | Midterm review: build a limited end-to-end pipeline; compare SAM 3 with YOLO |
+| 2. Count and localise | Do 3D positions remove duplicate counts? | Prototyping (Workshop), system test (Lab), pitch (Showroom) | Stakeholder feedback: show assets in a 3D model |
+| 3. Abstract floor model | Can one walk give an overview of a whole floor? | IT architecture sketching (Workshop), prototyping (Workshop), product review (Showroom) | Stakeholder feedback after the 3D demo: whole floor, simple model |
 
-- Hardware interfacing:
-  - device selection and capture protocol (S25, Ray-Ban Meta, Insta360 X6);
-  - data transfer through vendor apps, 4K vs 1080p, equirectangular to 12 perspective views, global SfM for 360°;
-  - GPU memory limits and fixes (one process per type, frames in RAM, one type per GPU).
-- Argue why this is hardware interfacing: sensor choice, sensor setup, data acquisition, device-specific data formats, compute constraints.
-- Learning outcomes: Software design and realization (L4), Hardware Interfacing design and realization (L3).
-- Evidence: E4, E6 (pipeline figure).
+Hardware interfacing is part of every iteration. The pipeline acquires sensor data from three consumer devices, handles each device's video format and runs within the memory limits of the GPUs. These limits were found with non-functional tests (Lab) and shaped the design.
+
+- Learning outcomes: Software design, realization and advise (L4), Hardware Interfacing design and realization (L3).
+- Evidence: E4, E5, E6.
 
 ### 5.4 SQ4: Evaluating the Solution
 
-- Evaluation pipeline: capture protocol, hand-counted ground truth, labelling of every detected point, metrics. Lab.
-- Three scenes x three devices, 59 assets of seven types.
-- Key results: per device (precision vs recall), per asset type (safety assets found, wall sockets missed), pose coverage, processing time, GPU memory.
-- Learning outcomes: Software realization (L4), Hardware Interfacing analysis (L3).
-- Evidence: E6.
+The evaluation method was defined before the methods were compared, so that every device and every future method is tested in the same way.
+
+| Step | Method (strategy) | Steered by | Learning outcome |
+|---|---|---|---|
+| Capture protocol, ground truth and metrics defined in advance | IT architecture sketching (Workshop) | Midterm review: establish a reproducible evaluation method | Software design (L4) |
+| Same route recorded with three devices | System test (Lab) | Compare the input devices with the evaluation pipeline | Hardware Interfacing realization (L3) |
+| Every detection labelled and scored | Model evaluation (Lab) | | Software realization (L4) |
+| Results compared with related work | Benchmark test (Showroom) | Paper draft review: results must be comparable with other approaches | Software analysis (L4) |
+| Paper reviewed by teachers | Peer review (Showroom) | | Software advise (L4) |
+
+- Evidence: E5, E6.
 
 ### 5.5 Managing the Project
 
-- Planning in sprints vs actual course; scope changes and their triggers.
-- Decision log, activity log, experiment numbering, run folders never overwritten (kept in the project, not in the portfolio).
-- Feedback cycles: teachers, Feedpulse, stakeholder demo; what changed after each.
-- Data management: raw data on SSD and external disk with a manifest, GDPR, on-premises processing.
+The project was controlled with planning, logs and regular feedback.
+
+1. **Planning.** Sprints from the project plan; the scope was adjusted when results or feedback required it (Section 3).
+2. **Traceability.** A decision log, an activity log and numbered experiments whose run folders are never overwritten (kept in the project, not in the portfolio).
+3. **Feedback cycles.** Teacher meetings, portfolio reviews, presentations and stakeholder demos; each led to a documented change (E5).
+4. **Data management.** Raw data outside version control with a second copy and a manifest; processing on premises.
+
 - Learning outcomes: manage and control.
 - Evidence: E1, E5.
 
@@ -170,6 +181,10 @@ Iterations in time order; each with its trigger, design choice and result. Choic
 | E4 | Architecture | `architecture/architecture.md`, `architecture/abstract-model-floor.md` |
 | E5 | Feedpulse feedback | `feedpulse-feedback.md` |
 | E6 | Research paper | `research-paper/research-paper.pdf` |
+
+## References
+
+[1] HBO-i, "ICT research methods." [Online]. Available: https://ictresearchmethods.nl/
 
 ---
 
