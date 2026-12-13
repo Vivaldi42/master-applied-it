@@ -60,13 +60,13 @@ A. Design constraints
 - A1 What the use case demands: output, input, on-premises, licenses, devices. [verified]
 
 B. Evaluation pipeline
-- B1 Method under test is a replaceable step; Fig. 1. [draft]
-- B2 Capture protocol as a step list: before (ground truth count, start point), settings per device, during the walk (half speed, every room, turn once, ceiling in view, lens free). [draft]
-- B3 Ground truth and labeling rules: region of interest, double door = one, labels correct/duplicate/false positive from the photo, by the author. [draft]
-- B4 Metrics: P and R with formulas [draft]; pose coverage, processing time, peak GPU memory of SAM 3 detection [todo].
+- B1 Method under test is a replaceable step; Fig. 1. [verified]
+- B2 Capture protocol as a step list: before (ground truth count, start point), settings per device, during the walk (half speed, every room, turn once, ceiling in view, lens free). [verified]
+- B3 Ground truth and labeling rules: region of interest, double door = one, labels correct/duplicate/false positive from the photo. [verified]
+- B4 Metrics: TP/FP/FN, P, R, F1; processing time, peak GPU memory of SAM 3 detection, pose coverage. [verified]
 
 C. Evaluation data
-- C1 Scenes and devices, Table I; S25 recorded in 4K (protocol 1080p), 360° exported at 4K in the phone app. [draft]
+- C1 Scenes and devices, Table I; S25 recorded in 4K (protocol 1080p), 360° exported at 4K in the phone app. [draft, revised]
 - C2 Seven scored asset types, ceiling lights excluded, Table II; wall-socket share. [draft]
 
 D. Detection pipeline
@@ -95,6 +95,8 @@ Detection methods are evaluated in a pipeline in which the method under test is 
 
 ![Evaluation pipeline. Each walkthrough video, recorded with the capture protocol, is processed by the method under test. Its detected assets, each with a type and a photo, are labeled against a hand-counted ground truth and then evaluated. The method under test is replaceable; in this paper, it is the detection pipeline of Fig. 2.](figures/evaluation.png)
 
+### 1) Capture protocol
+
 Each scene is recorded with a fixed capture protocol, so that differences between videos come from the device and not from the walk:
 
 1. Before the walk, the assets of each type inside the region of interest are counted by hand (the ground truth).
@@ -104,29 +106,31 @@ Each scene is recorded with a fixed capture protocol, so that differences betwee
 5. The walk enters every room and corridor of the region of interest and turns once inside each room.
 6. The ceiling is kept in view regularly, and the lens is never covered by a hand.
 
-The region of interest consists of the rooms and corridors that the walk enters, and a double door counts as one door.
+### 2) Ground truth and labeling
 
-### 1) Metrics
+Both the ground truth and the labels of the detected assets are made by hand. The ground truth is the number of assets per type inside the region of interest, which consists of the rooms and corridors that the walk enters; a double door counts as one door. Every detected asset is labeled from its photo as correct, duplicate, or false positive. A detected asset is correct when its photo shows an asset of the prompted type, and a duplicate when that asset already has a correct detection; any other detection is a false positive. The position of a detected asset is not compared with a ground-truth position, so the evaluation measures detection and counting but not localization.
 
-The asset list is scored with precision and recall, the measures used for per-asset evaluation in [8], [9]. The author labeled every detected asset point from its photo as correct, duplicate, or false positive. A point is correct when its photo shows an asset of the prompted type, and a duplicate when that asset already has a correct point; any other point is a false positive. The position of a point is not compared with a ground-truth position, so the metrics measure detection and counting but not localization.
+### 3) Metrics
 
-For one asset type in one video, let $C$, $D$, and $F$ be the numbers of correct, duplicate, and false-positive points, and let $G$ be the ground-truth count. Correct points in excess of $G$ are counted as false positives, so that $C \le G$. Precision $P$ and recall $R$ are
+Detection quality is measured with precision, recall, and F1-score, the measures used for per-asset evaluation in [8], [9]. For one asset type in one video, a true positive (TP) is a detected asset labeled correct. Duplicates and false positives both count as false positives (FP), and a ground-truth asset without a correct detection is a false negative (FN). Correct detections in excess of the ground-truth count are counted as FP, so that TP + FN equals the ground-truth count. Precision $P$, recall $R$, and F1-score $F_1$ are
 
-$$P = \frac{C}{C + D + F}, \qquad R = \frac{C}{G}.$$
+$$P = \frac{\mathrm{TP}}{\mathrm{TP} + \mathrm{FP}}, \qquad R = \frac{\mathrm{TP}}{\mathrm{TP} + \mathrm{FN}}, \qquad F_1 = \frac{2PR}{P + R}.$$
 
-Precision is the share of the points in the asset list that are correct, so duplicates lower it because each one is a further point to check. Recall is the share of the assets present that the list contains. Pooled scores over asset types, scenes, or devices sum $C$, $D$, $F$, and $G$ before dividing.
+Precision is the share of the detected assets that are correct, so duplicates lower it because each one is a further detection to check. Recall is the share of the assets present that are detected, and the F1-score is the harmonic mean of both. Pooled scores over asset types, scenes, or devices sum TP, FP, and FN before dividing.
+
+The cost of a method is measured with its processing time and its peak GPU memory. Processing time is the wall-clock time from the input video to the output of the method on the workstation described in Section II-D. Peak GPU memory is the largest amount of GPU memory allocated by SAM 3 during the detection of one asset type; the memory of the other steps was not recorded. For the detection pipeline of this paper, pose coverage is reported as well: the share of the frames given to SfM that receive a camera pose in the largest reconstructed model. An asset that is seen only in frames without a pose cannot be located.
 
 ## C. Evaluation data
 
-Three scenes were recorded on 8 December 2026: a lecture podium in a university building (scene001), an office space in a university building (scene002) and a basement hall in an office building (scene003). Each scene was recorded with three devices (Table I).
+The evaluation data consist of nine videos: three scenes, each recorded with three consumer devices. The scenes are a lecture podium in a university building (scene001), an office space in a university building (scene002), and a basement hall in an office building (scene003). The protocol specified 1080p for the S25 (Table I), but all three S25 videos were recorded in 4K; the detection pipeline scales both to the same frame size of 1920 x 1080 pixels (Section II-D). The 360° videos were exported from the Insta360 phone app as equirectangular 4K videos, and the glasses videos were transferred through the Meta AI phone app.
 
 TABLE I. Capture devices and recorded videos
 
-| Device | Holding | Resolution | Frame rate | Video length |
-|---|---|---|---|---|
-| Samsung Galaxy S25 | Chest height, tilted slightly upward | 3840 x 2160 | 30 fps | 157-351 s |
-| Ray-Ban Meta glasses | Worn; head turned toward the ceiling in each room | 1504-1552 x 2016-2064 (portrait) | 30 fps | 169-301 s |
-| Insta360 X6 | Selfie stick above the head | 3840 x 1920 (equirectangular) | 30 fps | 117-294 s |
+| Device | Protocol settings | Holding | Recorded resolution | Frame rate | Video length |
+|---|---|---|---|---|---|
+| Samsung Galaxy S25 | Rear main camera, landscape, 1080p, 30 fps, stabilization off | Chest height, tilted slightly downward | 3840 x 2160 | 30 fps | 157-351 s |
+| Ray-Ban Meta glasses (Gen 2) | Default video mode | Worn; head turned toward the ceiling in each room | 1504-1552 x 2016-2064 (portrait) | 30 fps | 169-301 s |
+| Insta360 X6 | 360° video mode, 30 fps | Selfie stick above the head | 3840 x 1920 (equirectangular) | 30 fps | 117-294 s |
 
 Seven asset types were scored: fire extinguisher, fire hose reel, emergency exit sign, security camera, interior door, light switch and wall socket. Ceiling lights were detected as well but not scored, because many lamps hang at the edge of the region of interest and could not be counted reliably by hand. The ground truth contains 59 assets (Table II), and each of them appears in every video.
 
