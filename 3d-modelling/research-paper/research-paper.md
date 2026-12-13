@@ -47,69 +47,78 @@ None of these studies evaluates open-vocabulary detection per asset for several 
 
 To address both gaps, this study evaluates open-vocabulary detection per asset on several asset types and compares consumer capture devices on the same route. Its contributions are:
 
-1. **Asset detection pipeline without training data.** An on-premises pipeline turns one walkthrough video into a point and a photo per detected asset. Instead of a trained detector, it prompts SAM 3 [6] with the name of each asset type.
-2. **A reusable evaluation pipeline.** It consists of a capture protocol, a hand-counted ground truth, the labeling of every detected point and precision and recall. It is applied to 59 assets of seven types in three scenes, each recorded along the same route with a smartphone, smart glasses and a 360° camera. The results of the detection pipeline on these data serve as a baseline against which other detection and localization methods can be compared.
+1. **A reusable evaluation pipeline.** It consists of a capture protocol, a hand-counted ground truth, the labeling of every detected point and precision and recall. It is applied to 59 assets of seven types in three scenes, each recorded along the same route with a smartphone, smart glasses and a 360° camera.
+2. **Asset detection pipeline without training data.** An on-premises pipeline turns one walkthrough video into a point and a photo per detected asset. Instead of a trained detector, it prompts SAM 3 [6] with the name of each asset type. Its results on these data serve as a baseline against which other detection and localization methods can be compared.
 
-The rest of the paper follows the order of the work. Section II describes the requirements, the pipeline and the evaluation design. Section III reports the results per device and per asset type. Section IV interprets the results, compares them with earlier studies and states the limitations and future work. Section V concludes the paper.
+The rest of the paper follows the order of the work. Section II describes the design constraints, the evaluation pipeline with its metrics, the evaluation data, and the detection pipeline. Section III reports the results per device and per asset type. Section IV interprets the results, compares them with earlier studies and states the limitations and future work. Section V concludes the paper.
 
 # II. Methods
 
-<!-- WORKING PLAN: Methods revision (2026-12-13). Teacher: recipe that reproduces the results; explain the metrics; standard metrics; write the formulas.
+<!-- METHODS SKELETON (2026-12-13). Process: one paragraph at a time: draft -> facts checked against files -> user reads for argument -> verified. Verified paragraphs are not reopened before the final pass. New findings for other sections go to the parking lot. Decisions: decisions.md 79-87.
 
-Proposed changes (verified against code and runs):
-1. Metrics paragraph (end of II-C) becomes its own subsection "D. Metrics" with symbols and formulas: C correct, D duplicate, F false positive points; N = C + D + F detected; G ground truth. P = C / N, R = C / G. Surplus C above G counts as F. Plus one sentence per metric on what it means for an inspector (P: how much of the list is wrong; R: how many assets are missing).
-2. Step 1, 360° case: panoramas are not downscaled (3840 x 1920); the views are 1280 x 1280 px. "At most 1920 px wide" is correct for S25 (1920 x 1080) and glasses (1504 x 2016, not scaled); keep it, add the 360° view size.
-3. Step 2, non-360 case: add "exhaustive matching" (the 360° case states sequential matching + global mapper).
-4. Table I / II-C: state that the protocol asked for 1080p on the S25, the videos were recorded in 4K and step 1 scales both to the same 1920 x 1080 frames. Add that the 360° video was exported at 4K in the Insta360 phone app.
-5. Capture protocol (N2) into II-C as a short numbered list: before (count ground truth, choose start point), settings (S25 landscape, 30 fps, stabilisation off), during (half speed, enter every room, turn once, ceiling in view, lens not covered).
-6. New paragraph "Implementation": two RTX 4090 GPUs, pycolmap 4.2.1, MoGe-2 ViT-L normal checkpoint, SAM 3 video predictor, the eight text prompts exactly as listed (incl. ceiling light).
-7. Labeling: state that one person labeled all points from the photos only. CONFIRMED: the author labeled all points from the photos and recorded all videos and the ground truth (no second annotator; add to IV-B Limitations).
-8. Paragraph "The floor outline comes from monocular depth..." (end of II-B) now only repeats step 5: merge into step 5 or delete.
+A. Design constraints
+- A1 What the use case demands: output, input, on-premises, licenses, devices. [verified]
 
+B. Evaluation pipeline
+- B1 Method under test is a replaceable step; Fig. 1. [draft]
+- B2 Capture protocol as a step list: before (ground truth count, start point), settings per device, during the walk (half speed, every room, turn once, ceiling in view, lens free). [draft]
+- B3 Ground truth and labeling rules: region of interest, double door = one, labels correct/duplicate/false positive from the photo, by the author. [draft]
+- B4 Metrics: P and R with formulas [draft]; pose coverage, processing time, peak GPU memory of SAM 3 detection [todo].
 
-Steps to finish Methods (each: draft -> user review -> verify -> next):
-S1. D. Metrics: symbols, formulas, photo-based matching, surplus rule, duplicates as errors. Verify: recompute P and R from the label files against Tables III and IV.
-S2. II-B Pipeline: 360° view size (item 2), exhaustive matching + incremental mapper for non-360 (item 3), merge or delete the MoGe-2 paragraph (item 8). Verify every number in II-B against code and runs.
-S3. II-C Evaluation design: capture protocol list (item 5), 4K and 360° export (item 4), labeling sentence (item 7). Verify Table I with ffprobe on the videos and Table II against the ground-truth file.
-S4. Implementation paragraph (item 6): GPUs, versions, checkpoints, prompts. Verify versions in the conda environments.
-S5. Availability statement before References (Q5).
-S6. IV-B Limitations: photo-based matching (Q1), single annotator (item 7).
-S7. Final pass: recipe check (every step has inputs and parameters), American spelling in Methods, references cited in Methods match the list, PDF builds with pandoc.
+C. Evaluation data
+- C1 Scenes and devices, Table I; S25 recorded in 4K (protocol 1080p), 360° exported at 4K in the phone app. [draft]
+- C2 Seven scored asset types, ceiling lights excluded, Table II; wall-socket share. [draft]
 
-Questions:
-Q1. Matching: a point is "correct" by looking at its photo, not by a distance threshold to a ground-truth position. Other studies match by IoU or 3D distance, so the numbers are only comparable at the count level. DECIDED: keep photo-based matching; state it in Methods (D. Metrics) and in IV-B Limitations (localization not measured; comparison at count level only).
-Q2. Add F1 as a third metric (standard, one number per type), or keep only P and R? DECIDED: no F1; P and R only (F1 hides whether errors are false positives or misses; ground truth per type is 2-3 assets for most types).
-Q3. Duplicates count against precision. Keep, or report them separately (P over C + F only, duplicate rate apart)? DECIDED: keep; duplicates count as errors (standard in detection benchmarks; inspector opens every point). Duplicate column stays in Table III.
-Q4. SpatialLM licence: only source is the Hugging Face model card. Cite the model card as a reference, or drop the licence detail and keep "non-commercial licence"? DECIDED: drop SpatialLM and its reference; it was never tested and the floor outline is not evaluated.
-Q5. Code and data availability: code public, on request, or not stated? DECIDED: code and data on request; one availability statement (before References).
+D. Detection pipeline
+- D1 Overview, Fig. 2, output = 3D floor model (define once). [draft]
+- D2 Six steps with full parameters. Missing: 360° views 1280 x 1280 px; non-360 exhaustive matching + incremental mapper; step 4 filters (2x median ray outliers, >= 90 % rays in front, spread ~2.6 deg, merge keeps point seen in most frames, photo 30 % margin, 400 px); step 5 (MoGe-2 every 4th posed frame, scale = median COLMAP/MoGe depth ratio, 2 cm voxels, Manhattan walls from 5 cm grid of wall points above 1.0 m); merge the MoGe-2 paragraph into step 5. [todo]
+- D Why COLMAP: background research
+- D3 Why SAM 3: YOLOE test and background research. [draft]
+- D4 Why grouping by tracks. [draft]
+- D5 Implementation: 2x RTX 4090, Ryzen 9 7950X, 128 GB RAM, pycolmap 4.2.1, MoGe-2 ViT-L normal, SAM 3 video predictor, eight prompts. [todo]
+
+Parking lot (not now)
+- IV-B Limitations: photo-based matching (no localization), single annotator, SAM 3 out-of-memory crashes (door recall of S25/glasses likely understated), per-video coordinate frame.
+- Contribution 2: "detection and localization methods" overclaims localization.
+- Availability statement (code and data on request) before References.
+- Results: add pose coverage, processing time, peak GPU memory; recount S25/glasses pose coverage.
+- Final pass: American spelling ("labelled"), A1 sentence on P/R -> point to II-B, PDF build.
 -->
 
-## A. Requirements and metrics
+## A. Design constraints
 
-The requirements come from the setting of building inventory inspections. The output has to be an asset list with the count and the approximate position of each asset per type, plus a photo of each asset so that an inspector can check it. The only input is one walkthrough video of a floor, without a floor plan, since low-cost capture is the reason for this study [1], [4]. All processing runs on a local workstation, so that building data does not leave the premises. All models and code have a license for commercial use, so that a company can apply the pipeline in practice. The correctness of the asset list is measured with precision and recall after every detected point has been labelled by hand. Suitability for handheld and wearable capture is tested by recording the same route with three consumer devices.
+The requirements were set with a company that performs building inventory inspections. The output has to be an asset list with the count and the approximate position of each asset per type, plus a photo of each asset so that an inspector can check it. The only input is one walkthrough video of a floor, without a floor plan, since low-cost video capture is the reason for this study [1], [4]. All processing runs on a local workstation, so that building data does not leave the premises. All models and code have a license for commercial use, so that a company can apply the pipeline in practice. The correctness of the asset list is measured with precision and recall after every detected point has been labelled by hand. Suitability for handheld and wearable capture is tested by recording the same route with three consumer devices.
 
-## B. Pipeline
+## B. Evaluation pipeline
 
-One command converts a video into an abstract model of the floor in six steps (Fig. 1).
+Detection methods are evaluated in a pipeline in which the method under test is a replaceable step (Fig. 1). The pipeline records walkthrough videos with a fixed capture protocol, passes each video to the method under test, and scores the detected assets against a hand-counted ground truth. Any method that outputs a list of detected assets, each with a type and a photo, can take this place. In this paper, the method under test is the detection pipeline of Section II-D (Fig. 2).
 
-![Fig. 1. Pipeline from one walkthrough video to the abstract model. Steps 1 to 6 turn the video into a floor outline and one point with a photo per detected asset; the dashed evaluation pipeline compares these points with a hand-counted ground truth to compute the metrics.](figures/pipeline.png)
+![Evaluation pipeline. Each walkthrough video, recorded with the capture protocol, is processed by the method under test. Its detected assets, each with a type and a photo, are labeled against a hand-counted ground truth and then evaluated. The method under test is replaceable; in this paper, it is the detection pipeline of Fig. 2.](figures/evaluation.png)
 
-1. *Frames.* Frames are extracted at 10 fps and scaled to at most 1920 px wide. A 360° video is sampled at 5 fps, and each frame is rendered as 12 overlapping perspective views of 90° x 90°, in four yaw directions at pitches of -35°, 0° and +35°.
-2. *Camera poses.* COLMAP [7] estimates the camera poses from every fourth frame. For 360° video, the views of all frames are posed with the global mapper [11]. In a 26 s test clip, the incremental mapper split the frames into 17 separate models, whereas the global mapper placed all 259 frames in one model.
-3. *Detection.* SAM 3 [6] detects and tracks each asset type, using the type name as the text prompt and one process per type. For 360° video, detection runs on the eight level and upward views.
-4. *Asset location.* Each SAM 3 track becomes one asset point: the least-squares point closest to the rays from the camera centres through the box centres of the track. Tracks are dropped when fewer than 5 of their frames have a pose, when their rays are nearly parallel or when the median distance between the rays and the point exceeds 0.5 m. Points of the same type closer than 0.5 m to each other are merged into one asset. The frame with the largest box of the track is kept as the photo of the asset.
-5. *Floor outline.* Depth from MoGe-2 [12] is fused with the camera poses into a room scan in metres, and a rectilinear outline is derived from it. The asset points are moved into this frame with a similarity transform fitted to the camera positions.
-6. *Viewer.* A browser page shows the room scan, the outline, the asset points with their photos and the count per type.
+Each scene is recorded with a fixed capture protocol, so that differences between videos come from the device and not from the walk:
 
-SAM 3 was chosen as the detector after an earlier test on six videos with nine fire extinguishers. YOLOE [13] with BoT-SORT tracking counted 14 extinguishers, 5 of them duplicates. SAM 3 counted 8 and drew a box around an extinguisher in 968 of the 1,303 frames, against 675 frames for YOLOE.
+1. Before the walk, the assets of each type inside the region of interest are counted by hand (the ground truth).
+2. A start point is chosen; every walk starts and ends there, so that the camera path forms a loop that limits drift of the reconstruction.
+3. Each device records one continuous video along the same route, one device after the other.
+4. The walk is done at about half the normal walking speed with slow turns, to reduce motion blur.
+5. The walk enters every room and corridor of the region of interest and turns once inside each room.
+6. The ceiling is kept in view regularly, and the lens is never covered by a hand.
 
-Detections are grouped into assets by their SAM 3 tracks, not in 3D. SAM 3 returns masks with object identities that are preserved across video frames [6], so the detections of one asset form one track before any 3D step. Track-based grouping needs only the 2D boxes and the camera poses. Open-vocabulary 3D instance segmentation instead assigns 2D predictions to 3D instance masks of a reconstructed scene [14], [15], and Fire-ART counts assets by clustering a labelled point cloud [9].
+The region of interest consists of the rooms and corridors that the walk enters, and a double door counts as one door.
 
-The floor outline comes from monocular depth: MoGe-2 recovers a metric-scale 3D point map of a scene from a single image [12], and these point maps are fused with the camera poses into the room scan of step 5.
+### 1) Metrics
 
-## C. Evaluation design
+The asset list is scored with precision and recall, the measures used for per-asset evaluation in [8], [9]. The author labeled every detected asset point from its photo as correct, duplicate, or false positive. A point is correct when its photo shows an asset of the prompted type, and a duplicate when that asset already has a correct point; any other point is a false positive. The position of a point is not compared with a ground-truth position, so the metrics measure detection and counting but not localization.
 
-Three scenes were recorded on 8 December 2026: a lecture podium in a university building (scene001), an office space in a university building (scene002) and a basement hall in an office building (scene003). Each scene was recorded once with each of three devices along the same route, which started and ended at the same point (Table I). The walks were done at about half the normal walking speed with slow turns, entering every room and turning once inside it.
+For one asset type in one video, let $C$, $D$, and $F$ be the numbers of correct, duplicate, and false-positive points, and let $G$ be the ground-truth count. Correct points in excess of $G$ are counted as false positives, so that $C \le G$. Precision $P$ and recall $R$ are
+
+$$P = \frac{C}{C + D + F}, \qquad R = \frac{C}{G}.$$
+
+Precision is the share of the points in the asset list that are correct, so duplicates lower it because each one is a further point to check. Recall is the share of the assets present that the list contains. Pooled scores over asset types, scenes, or devices sum $C$, $D$, $F$, and $G$ before dividing.
+
+## C. Evaluation data
+
+Three scenes were recorded on 8 December 2026: a lecture podium in a university building (scene001), an office space in a university building (scene002) and a basement hall in an office building (scene003). Each scene was recorded with three devices (Table I).
 
 TABLE I. Capture devices and recorded videos
 
@@ -119,7 +128,7 @@ TABLE I. Capture devices and recorded videos
 | Ray-Ban Meta glasses | Worn; head turned toward the ceiling in each room | 1504-1552 x 2016-2064 (portrait) | 30 fps | 169-301 s |
 | Insta360 X6 | Selfie stick above the head | 3840 x 1920 (equirectangular) | 30 fps | 117-294 s |
 
-Seven asset types were scored: fire extinguisher, fire hose reel, emergency exit sign, security camera, interior door, light switch and wall socket. Ceiling lights were detected as well but not scored, because many lamps hang at the edge of the region of interest and could not be counted reliably by hand. The ground truth is a hand count per type inside the region of interest, meaning the rooms and corridors the walk enters, with a double door counted as one door. It contains 59 assets (Table II), and each of them appears in every video.
+Seven asset types were scored: fire extinguisher, fire hose reel, emergency exit sign, security camera, interior door, light switch and wall socket. Ceiling lights were detected as well but not scored, because many lamps hang at the edge of the region of interest and could not be counted reliably by hand. The ground truth contains 59 assets (Table II), and each of them appears in every video.
 
 TABLE II. Ground truth per scene
 
@@ -134,7 +143,26 @@ TABLE II. Ground truth per scene
 | Wall socket | 28 | 8 | 0 | 36 |
 | Total | 30 | 18 | 11 | 59 |
 
-Every detected asset point was labelled by hand from its photo as correct, duplicate (a further point on an asset that already has a correct point) or false positive. Precision is the number of correct points divided by the number of detected points, and recall is the number of correct points divided by the ground-truth count. When a type has more correct points than ground-truth assets, the surplus is counted as false positives. Wall sockets make up 36 of the 59 assets, so the pooled scores are also reported without them.
+Wall sockets make up 36 of the 59 assets, so the pooled scores are also reported without them.
+
+## D. Detection pipeline
+
+One command converts a video into a 3D floor model in six steps (Fig. 2).
+
+![Detection pipeline from one walkthrough video to the 3D floor model. Steps 1 to 6 turn the video into a floor outline and a list of detected assets, each with a type, a photo, and a position. The detected assets are the input of the evaluation pipeline in Fig. 1.](figures/pipeline.png)
+
+1. *Frames.* Frames are extracted at 10 fps and scaled to at most 1920 px wide. A 360° video is sampled at 5 fps, and each frame is rendered as 12 overlapping perspective views of 90° x 90°, in four yaw directions at pitches of -35°, 0° and +35°.
+2. *Camera poses.* COLMAP [7] estimates the camera poses from every fourth frame. For 360° video, the views of all frames are posed with the global mapper [11]. In a 26 s test clip, the incremental mapper split the frames into 17 separate models, whereas the global mapper placed all 259 frames in one model.
+3. *Detection.* SAM 3 [6] detects and tracks each asset type, using the type name as the text prompt and one process per type. For 360° video, detection runs on the eight level and upward views.
+4. *Asset location.* Each SAM 3 track becomes one asset point: the least-squares point closest to the rays from the camera centres through the box centres of the track. Tracks are dropped when fewer than 5 of their frames have a pose, when their rays are nearly parallel or when the median distance between the rays and the point exceeds 0.5 m. Points of the same type closer than 0.5 m to each other are merged into one asset. The frame with the largest box of the track is kept as the photo of the asset.
+5. *Floor outline.* Depth from MoGe-2 [12] is fused with the camera poses into a room scan in metres, and a rectilinear outline is derived from it. The asset points are moved into this frame with a similarity transform fitted to the camera positions.
+6. *Viewer.* A browser page shows the room scan, the outline, the asset points with their photos and the count per type.
+
+SAM 3 was chosen as the detector after an earlier test on six videos with nine fire extinguishers. YOLOE [13] with BoT-SORT tracking counted 14 extinguishers, 5 of them duplicates. SAM 3 counted 8 and drew a box around an extinguisher in 968 of the 1,303 frames, against 675 frames for YOLOE.
+
+Detections are grouped into assets by their SAM 3 tracks, not in 3D. SAM 3 returns masks with object identities that are preserved across video frames [6], so the detections of one asset form one track before any 3D step. Track-based grouping needs only the 2D boxes and the camera poses. Open-vocabulary 3D instance segmentation instead assigns 2D predictions to 3D instance masks of a reconstructed scene [14], [15], and Fire-ART counts assets by clustering a labelled point cloud [9].
+
+The floor outline comes from monocular depth: MoGe-2 recovers a metric-scale 3D point map of a scene from a single image [12], and these point maps are fused with the camera poses into the room scan of step 5.
 
 # III. Results
 

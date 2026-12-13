@@ -1,0 +1,29 @@
+% Evaluation pipeline figure. Build: cd research-paper/figures && xelatex evaluation.tex
+\documentclass[border=4pt]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\begin{document}
+\sffamily\footnotesize\hyphenpenalty=10000
+\begin{tikzpicture}[
+  node distance=5mm and 6mm,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=13mm, text width=23mm, fill=white},
+  io/.style={box, fill=gray!12},
+  method/.style={box, very thick, dashed},
+  arr/.style={-{Stealth[length=2mm]}, thick},
+]
+\node[box] (capture) {\textbf{Capture protocol}\\same route,\\three devices};
+\node[io, right=of capture] (video) {\textbf{Walkthrough video}\\one per device\\and scene};
+\node[method, right=of video] (method) {\textbf{Method under test}\\this paper:\\Fig.~2};
+\node[io, right=of method] (assets) {\textbf{Detected assets}\\type, photo};
+\node[box, right=of assets] (label) {\textbf{Labeling}\\correct, duplicate,\\false positive};
+\node[box, above=of label] (gt) {\textbf{Ground truth}\\hand count per\\asset type};
+\node[io, right=of label] (eval) {\textbf{Evaluation}};
+
+\draw[arr] (capture) -- (video);
+\draw[arr] (video) -- (method);
+\draw[arr] (method) -- (assets);
+\draw[arr] (assets) -- (label);
+\draw[arr] (gt) -- (label);
+\draw[arr] (label) -- (eval);
+\end{tikzpicture}
+\end{document}

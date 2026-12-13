@@ -253,3 +253,4 @@
 - Code and data available on request (decision 84). The author labelled all points and recorded all videos and the ground truth; no second annotator (to be stated in the limitations).
 - Checked: "at most 1920 px wide" holds for S25 (1920 x 1080) and glasses (1504 x 2016, not scaled); 360° panoramas are not scaled and the views are 1280 x 1280 px.
 - Next: S1, subsection "D. Metrics" with formulas, then recompute precision and recall from the label files.
+- Found while checking the GPU memory values: SAM 3 ran out of GPU memory in the night run of 09-12. Interior door detection stopped after 50 to 80 % of the frames in 5 of 6 S25 and glasses videos; in exp325 five scored types failed on views 10 and 11. No reruns; stated as a limitation (decision 87). Paper metrics extended by pose coverage, processing time and peak GPU memory (decisions 85, 86).
