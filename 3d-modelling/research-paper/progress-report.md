@@ -12,9 +12,14 @@ Outline. Each section lists its main points, the learning outcomes it shows and 
 
 ## 1. Context and Challenges
 
-- Heijmans maintains buildings; at contract handover the asset inventory is incomplete or outdated.
-- Current process: visual inspection with manual recording, days to weeks per building.
-- Challenges: no training data per asset type, no cloud processing (on-premises), consumer capture devices, licences for commercial use.
+Heijmans maintains large buildings and needs a reliable list of the assets in each building before a maintenance contract starts. The list handed over by the previous maintainer is often incomplete or outdated, so an inspector records every asset by hand, which takes days to weeks per building (E2). This project investigates whether a walkthrough video recorded with a consumer device can reduce this effort (E1). The main challenges are:
+
+1. The project has no labeled training data for the asset types.
+2. Building data must stay on the premises.
+3. Heijmans must be able to use the result commercially.
+4. A video is the only input; no floor plan is used.
+5. The video can come from different consumer devices.
+
 - Learning outcomes: Software analysis (L4).
 - Evidence: E1, E2.
 
