@@ -54,7 +54,7 @@ None of these studies evaluates open-vocabulary detection per asset for several 
 To address both gaps, this study evaluates open-vocabulary detection per asset on several asset types and compares consumer capture devices on the same route. Its contributions are:
 
 1. **A reusable evaluation pipeline.** It consists of a capture protocol, a hand-counted ground truth, the labeling of every detected point and precision and recall. It is applied to 59 assets of seven types in three scenes, each recorded along the same route with a smartphone, smart glasses and a 360° camera.
-2. **Asset detection pipeline without training data.** An on-premises pipeline turns one walkthrough video into a point and a photo per detected asset. Instead of a trained detector, it prompts SAM 3 [6] with the name of each asset type. Its results on these data serve as a baseline against which other detection and localization methods can be compared.
+2. **Asset detection pipeline.** An on-premises pipeline turns one walkthrough video into a point and a photo per detected asset. Instead of a trained detector, it prompts SAM 3 [6] with the name of each asset type. Its results on these data serve as a baseline against which other detection and localization methods can be compared.
 
 The rest of the paper follows the order of the work. Section 2 describes the design constraints, the evaluation pipeline with its metrics, the evaluation data, and the detection pipeline. Section 3 reports the results per device and per asset type. Section 4 interprets the results, compares them with earlier studies and states the limitations and future work. Section 5 concludes the paper.
 
@@ -72,16 +72,16 @@ B. Evaluation pipeline
 - B4 Metrics: TP/FP/FN, P, R, F1; processing time, peak GPU memory of SAM 3 detection, pose coverage. [verified]
 
 C. Evaluation data
-- C1 Scenes and devices, Table I; S25 recorded in 4K (protocol 1080p), 360° exported at 4K in the phone app. [draft, revised]
-- C2 Seven scored asset types, ceiling lights excluded, Table II; wall-socket share. [draft]
+- C1 Scenes and devices, Table I; S25 recorded in 4K (protocol 1080p), 360° exported at 4K in the phone app. [verified]
+- C2 Seven scored asset types, ceiling lights excluded, Table II; wall-socket share. [verified]
 
 D. Detection pipeline
 - D1 Overview, Fig. 2, output = 3D floor model (define once). [draft]
-- D2 Six steps with full parameters. Missing: 360° views 1280 x 1280 px; non-360 exhaustive matching + incremental mapper; step 4 filters (2x median ray outliers, >= 90 % rays in front, spread ~2.6 deg, merge keeps point seen in most frames, photo 30 % margin, 400 px); step 5 (MoGe-2 every 4th posed frame, scale = median COLMAP/MoGe depth ratio, 2 cm voxels, Manhattan walls from 5 cm grid of wall points above 1.0 m); merge the MoGe-2 paragraph into step 5. [todo]
-- D Why COLMAP: background research
+- D2 Six steps with full parameters. Missing: 360° views 1280 x 1280 px; non-360 exhaustive matching + incremental mapper; step 4 filters (2x median ray outliers, >= 90 % rays in front, spread ~2.6 deg, merge keeps point seen in most frames, photo 30 % margin, 400 px); step 5 (MoGe-2 every 4th posed frame, scale = median COLMAP/MoGe depth ratio, 2 cm voxels, Manhattan walls from 5 cm grid of wall points above 1.0 m); merge the MoGe-2 paragraph into step 5. [draft]
+- D Why COLMAP: background research -> [11] (standard tool) + BSD license [16]. [draft]
 - D3 Why SAM 3: YOLOE test and background research. [draft]
 - D4 Why grouping by tracks. [draft]
-- D5 Implementation: 2x RTX 4090, Ryzen 9 7950X, 128 GB RAM, pycolmap 4.2.1, MoGe-2 ViT-L normal, SAM 3 video predictor, eight prompts. [todo]
+- D5 Implementation: 2x RTX 4090, Ryzen 9 7950X, 128 GB RAM, pycolmap 4.2.1, MoGe-2 ViT-L normal, SAM 3 video predictor, eight prompts. [draft]
 
 Parking lot (not now)
 - IV-B Limitations: photo-based matching (no localization), single annotator, SAM 3 out-of-memory crashes (door recall of S25/glasses likely understated), per-video coordinate frame.
@@ -155,24 +155,26 @@ TABLE II. Ground truth per scene
 
 Wall sockets make up 36 of the 59 assets, so the pooled scores are also reported without them.
 
-## 2.4 Detection pipeline
+## 2.4 Asset detection pipeline
 
-One command converts a video into a 3D floor model in six steps (Fig. 2).
+The detection pipeline locates assets with an open-vocabulary detector that is prompted with the name of each asset type, so it needs no training data (Fig. 2). One command converts a walkthrough video into a 3D floor model: a room scan, walls derived from the floor outline, and one point with a photo per detected asset.
 
 ![Detection pipeline from one walkthrough video to the 3D floor model. Steps 1 to 6 turn the video into a floor outline and a list of detected assets, each with a type, a photo, and a position. The detected assets are the input of the evaluation pipeline in Fig. 1.](figures/pipeline.png)
 
-1. *Frames.* Frames are extracted at 10 fps and scaled to at most 1920 px wide. A 360° video is sampled at 5 fps, and each frame is rendered as 12 overlapping perspective views of 90° x 90°, in four yaw directions at pitches of -35°, 0° and +35°.
-2. *Camera poses.* COLMAP [7] estimates the camera poses from every fourth frame. For 360° video, the views of all frames are posed with the global mapper [11]. In a 26 s test clip, the incremental mapper split the frames into 17 separate models, whereas the global mapper placed all 259 frames in one model.
-3. *Detection.* SAM 3 [6] detects and tracks each asset type, using the type name as the text prompt and one process per type. For 360° video, detection runs on the eight level and upward views.
-4. *Asset location.* Each SAM 3 track becomes one asset point: the least-squares point closest to the rays from the camera centres through the box centres of the track. Tracks are dropped when fewer than 5 of their frames have a pose, when their rays are nearly parallel or when the median distance between the rays and the point exceeds 0.5 m. Points of the same type closer than 0.5 m to each other are merged into one asset. The frame with the largest box of the track is kept as the photo of the asset.
-5. *Floor outline.* Depth from MoGe-2 [12] is fused with the camera poses into a room scan in metres, and a rectilinear outline is derived from it. The asset points are moved into this frame with a similarity transform fitted to the camera positions.
-6. *Viewer.* A browser page shows the room scan, the outline, the asset points with their photos and the count per type.
+1. *Frames.* Frames are extracted at 10 fps, so that the motion between frames is small enough for tracking. A 360° video is sampled at 5 fps, and each panorama is rendered as 12 overlapping perspective views, which the later steps process like normal frames.
+2. *Camera poses.* COLMAP [7] estimates the camera pose of every fourth frame with incremental SfM. For 360° video, all poses are estimated at once with global SfM [11], because incremental SfM split a 360° test clip into many separate models.
+3. *Detection.* SAM 3 [6] detects and tracks each asset type in the frames, with the type name as the text prompt. Eight types are prompted: the seven scored types and ceiling light. For 360° video, detection runs on the eight level and upward views.
+4. *Asset location.* Each SAM 3 track becomes one detected asset, so that an asset seen in many frames is counted once. Its position is the point closest to the rays from the camera centers through the box centers of the track, and tracks whose rays do not meet near one point are dropped. Detected assets of the same type that lie close together are merged, and the frame with the largest box becomes the photo of the asset.
+5. *Floor outline.* SfM from one camera has no metric scale, so MoGe-2 [12] estimates metric depth for a subset of the posed frames. The depth maps are fused into a room scan in meters, from which the floor, the ceiling, and a rectilinear outline of the walls are extracted. The detected assets are moved into the frame of this scan.
+6. *3D floor model.* A browser page shows the room scan, the walls from the floor outline, and the detected assets with their photos and the count per type.
 
-SAM 3 was chosen as the detector after an earlier test on six videos with nine fire extinguishers. YOLOE [13] with BoT-SORT tracking counted 14 extinguishers, 5 of them duplicates. SAM 3 counted 8 and drew a box around an extinguisher in 968 of the 1,303 frames, against 675 frames for YOLOE.
+SAM 3 was chosen as the detector because it returns segmentation masks and unique identities for all object instances that match a short noun phrase [6]. It therefore needs no training data, and each asset keeps one identity across the video. In an earlier test on six videos with nine fire extinguishers, YOLOE [13] with BoT-SORT tracking counted 14 extinguishers, 5 of them duplicates, whereas SAM 3 counted 8 and drew a box around an extinguisher in 968 of the 1,303 frames, against 675 frames for YOLOE.
 
-Detections are grouped into assets by their SAM 3 tracks, not in 3D. SAM 3 returns masks with object identities that are preserved across video frames [6], so the detections of one asset form one track before any 3D step. Track-based grouping needs only the 2D boxes and the camera poses. Open-vocabulary 3D instance segmentation instead assigns 2D predictions to 3D instance masks of a reconstructed scene [14], [15], and Fire-ART counts assets by clustering a labelled point cloud [9].
+Detections are grouped into assets by their SAM 3 tracks, not in 3D. SAM 3 returns masks with object identities that are preserved across video frames [6], so the detections of one asset form one track before any 3D step. Track-based grouping needs only the 2D boxes and the camera poses. Other methods group detections in 3D instead. Open-vocabulary 3D instance segmentation first predicts class-agnostic 3D instance masks and then labels them with information from the 2D images [14], [15]. Fire-ART clusters a segmented point cloud and represents each cluster by one point with an asset type [9].
 
-The floor outline comes from monocular depth: MoGe-2 recovers a metric-scale 3D point map of a scene from a single image [12], and these point maps are fused with the camera poses into the room scan of step 5.
+COLMAP was chosen for the camera poses because it is the standard tool for image-based 3D reconstruction [11] and because its BSD license allows commercial use [16].
+
+All runs used one workstation with two NVIDIA GeForce RTX 4090 GPUs (24 GB each), an AMD Ryzen 9 7950X CPU, and 128 GB of RAM, with SAM 3 (facebook/sam3 checkpoint), COLMAP 4.3.0.dev0, pycolmap 4.2.1 for 360° video, and MoGe-2 (ViT-L).
 
 # 3. Results
 
@@ -259,4 +261,6 @@ A local pipeline that turns one consumer walkthrough video into an asset list wi
 [14] A. Takmaz, E. Fedele, R. W. Sumner, M. Pollefeys, F. Tombari, and F. Engelmann, "OpenMask3D: Open-vocabulary 3D instance segmentation," in *Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)*, 2023. [Online]. Available: https://arxiv.org/abs/2306.13631
 
 [15] M. E. A. Boudjoghra *et al.*, "Open-YOLO 3D: Towards fast and accurate open-vocabulary 3D instance segmentation," in *Proc. Int. Conf. Learn. Represent. (ICLR)*, 2025. [Online]. Available: https://arxiv.org/abs/2406.02548
+
+[16] COLMAP contributors, "COLMAP," GitHub repository, license file COPYING.txt. [Online]. Available: https://github.com/colmap/colmap. Accessed: Dec. 13, 2026.
 
