@@ -27,7 +27,7 @@ Heijmans maintains large buildings and needs a reliable list of the assets in ea
 
 The problem analysis is based on interviews with stakeholders from Heijmans and was approved by them (E2). Its main findings are:
 
-1. **Process.** After the contract handover, an inspector walks through the building, records every asset with its condition according to NEN 2767 and compares the result with the handed-over list.
+1. **Process.** After the contract handover, an inspector walks through the building, records every asset with its condition according to the official Dutch standard NEN 2767 and compares the result with the handed-over list.
 2. **Problems.** The handed-over records are incomplete or outdated, because changes in a building are often not recorded. The inspection is repetitive and labor-intensive and requires several people.
 3. **Current mitigation.** Heijmans combines existing data sources and explores augmented reality, but both need a BIM model, which most maintained buildings do not have.
 4. **Capture.** The stakeholders chose AI wearables, such as smart glasses, worn by a person who walks through the building.
@@ -36,11 +36,33 @@ The problem analysis is based on interviews with stakeholders from Heijmans and 
 - Learning outcomes: Software analysis (L4), Hardware Interfacing analysis (L3).
 - Evidence: E2.
 
-## 3. Research Questions
+## 3. Research Questions and Scope
 
-- Main question and SQ1 to SQ4 from the project plan.
-- How the scope changed: counts only, then count and localise, then abstract floor model, then device comparison with an evaluation pipeline.
-- Table: scope version x date x trigger (feedback or experiment result).
+The main research question is:
+
+*How can visual data collected during building walkthroughs be used to reliably identify and localise building assets to support inventory inspections?*
+
+It is divided into four sub-questions:
+
+1. **SQ1. Requirements and metrics.** What requirements must a solution meet to support building inventory inspections, and which metrics measure them?
+2. **SQ2. Approaches and their limitations.** Which visual sensing, localisation and reconstruction approaches can contribute to meeting these requirements, and what are their limitations?
+3. **SQ3. Developing a solution.** How can these approaches be combined into a solution that identifies assets and associates them with reliable spatial locations?
+4. **SQ4. Evaluating the solution.** How effectively does the resulting solution meet the requirements under representative building conditions?
+
+The research questions stayed the same during the project, but the scope changed after experiment results and feedback (TABLE 1).
+
+TABLE 1. Scope changes
+
+| Date | Scope | Reason |
+|---|---|---|
+| Sep 2026 | 3D model of one room with recognized assets | Project plan |
+| 19-11-2026 | Asset counts per room from video, without a 3D model | The first 3D reconstruction took more than 2 h; asset counts were the main need. |
+| 28-11-2026 | Fire extinguishers only | Doors and windows gave many count errors; the fire extinguisher is a key asset in the problem analysis. |
+| 03-12-2026 | Count and localise fire extinguishers in a 3D model | Stakeholder feedback asked for a 3D model; positions can resolve duplicate counts. |
+| 05-12-2026 | Abstract model of a whole floor: outline and one point with a photo per asset | Stakeholder feedback after the demo of the 3D viewer |
+| 07-12-2026 | Same walk recorded with three devices | The stakeholders use the 360° camera and the smart glasses; a comparable product uses 360° video. |
+| 10-12-2026 | Evaluation pipeline with seven asset types in three scenes | Results must be comparable with other studies. |
+
 - Learning outcomes: manage and control.
 - Evidence: E1, E5.
 
