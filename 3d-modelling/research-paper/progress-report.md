@@ -68,9 +68,14 @@ TABLE 1. Scope changes
 
 ## 4. Conclusions
 
-- One answer per sub-question, without detailed numbers.
-- Answer to the main question.
-- Evidence: E6.
+1. **SQ1.** The solution outputs an asset list with count, position and photo per asset, from one video, processed on premises with commercially licensed software. It is measured with precision, recall, F1-score and processing time.
+2. **SQ2.** Suitable approaches are photogrammetry, visual SLAM, feed-forward reconstruction and Gaussian splatting for the geometry, and open-vocabulary detection, video segmentation and fine-tuned detectors for the assets (E3). Their main limitations are the unknown scale of a single camera, the need for training data of fine-tuned detectors and licenses that exclude commercial use.
+3. **SQ3.** A pipeline of SAM 3 and COLMAP turns one video from any of three consumer devices into a point and a photo per asset.
+4. **SQ4.** Distinctive safety assets were found with every device; small assets were mostly missed. The device shifts the balance between precision and recall.
+
+**Main question.** Consumer walkthrough video identifies distinctive assets without training data, but not yet reliably for small assets, and the localization is not yet evaluated.
+
+- Evidence: E3, E6.
 
 ## 5. Process
 
