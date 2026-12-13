@@ -256,7 +256,17 @@ Out-of-memory crashes of SAM 3 and missing camera poses lower some results. The 
 
 ## 4.3 Future work
 
-Each of the main error sources points to a next step. A merge distance per asset type or object size could remove the door duplicates, downward views or a lower camera position could help with wall sockets, and a confidence threshold or a second check could reduce false positives. Measuring the position error, recording more scenes with more instances per type and adding a second annotator would make the results more reliable. Because the evaluation pipeline is reusable, other detectors, such as a fine-tuned model, can be compared on the same videos.
+The error sources in Section 3 and the limitations in Section 4.2 lead to five directions for future work: localization, complete runs, fewer detection errors, a larger evaluation, and other detectors.
+
+The next step is to evaluate localization, since the pipeline already outputs a 3D position for every detected asset. This requires ground-truth positions measured on site and a registration of all videos in one coordinate frame, so that the position error of each asset can be measured and compared across devices. Such a reference would also allow detected points to be matched to assets automatically instead of by hand from their photos.
+
+Some results can be completed without changing the method. SAM 3 can be run within its memory limit, for example on shorter video segments, so that the crashed asset types can be scored on complete runs. For pose coverage, the number of assets seen only in frames without a pose can be counted, and the smaller reconstructed models can be used as well.
+
+The main detection errors point to targeted tests. A merge distance per asset type or object size can be tested against the door duplicates. For wall sockets, lower or downward camera views can be tested, as well as videos that pass close to the sockets so that they are clearly visible in the frames. A confidence threshold can be tested against the false positives, as in [8].
+
+A larger evaluation would make the results more reliable. More scenes, more instances per safety asset type, and a second annotator would reduce the uncertainty of the per-type results. Videos recorded by different people would show how much the results depend on the person who records them.
+
+The reusable evaluation pipeline allows other detectors to be compared. A fine-tuned model, for example, can be evaluated on the same videos and against the same ground truth. Other reconstruction methods can be compared in the same way, because the camera poses, the layout, and the detection are separate steps of the pipeline.
 
 # 5. Conclusion
 
