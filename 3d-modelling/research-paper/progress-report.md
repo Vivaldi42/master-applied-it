@@ -113,15 +113,14 @@ A long list of methods was reduced to a short list with criteria-based decision 
 
 The solution was built as an end-to-end prototype and refined in iterations. Each iteration was tested, its errors were analysed and the next design choice followed from what did and did not work. Demos to the stakeholders changed the scope twice (Section 3).
 
-| Iteration | Question | Methods (strategy) | Steered by |
-|---|---|---|---|
-| 1. Detection only | Can a detector count assets from video alone? | Prototyping (Workshop), A/B testing (Lab), root cause analysis (Workshop) | Midterm review: build a limited end-to-end pipeline; compare SAM 3 with YOLO |
-| 2. Count and localise | Do 3D positions remove duplicate counts? | Prototyping (Workshop), system test (Lab), pitch (Showroom) | Stakeholder feedback: show assets in a 3D model |
-| 3. Abstract floor model | Can one walk give an overview of a whole floor? | IT architecture sketching (Workshop), prototyping (Workshop), product review (Showroom) | Stakeholder feedback after the 3D demo: whole floor, simple model |
+| Iteration | Question | Methods (strategy) | Steered by | Learning outcome |
+|---|---|---|---|---|
+| 1. Detection only | Can a detector count assets from video alone? | Prototyping (Workshop), root cause analysis (Workshop) | Midterm review: build a limited end-to-end pipeline; compare SAM 3 with YOLO | Software design, realization and advise (L4) |
+| 2. Count and localise | Do 3D positions remove duplicate counts? | Prototyping (Workshop), pitch (Showroom) | Stakeholder feedback: show assets in a 3D model | Software design, realization and advise (L4) |
+| 3. Abstract floor model | Can one walk give an overview of a whole floor? | IT architecture sketching (Workshop), prototyping (Workshop), product review (Showroom) | Stakeholder feedback after the 3D demo: whole floor, simple model | Software design, realization and advise (L4), Hardware Interfacing design and realization (L3) |
 
-Hardware interfacing is part of every iteration. The pipeline acquires sensor data from three consumer devices, handles each device's video format and runs within the memory limits of the GPUs. These limits were found with non-functional tests (Lab) and shaped the design.
+Hardware interfacing is part of every iteration. The pipeline acquires sensor data from three consumer devices, handles each device's video format and runs within the memory limits of the GPUs. These limits were found with non-functional tests (Lab) and shaped the design (Hardware Interfacing design and realization, L3).
 
-- Learning outcomes: Software design, realization and advise (L4), Hardware Interfacing design and realization (L3).
 - Evidence: E4, E5, E6.
 
 ### 5.4 SQ4: Evaluating the Solution
@@ -145,7 +144,7 @@ The project was controlled with planning, logs and regular feedback.
 1. **Planning.** Sprints from the project plan; the scope was adjusted when results or feedback required it (Section 3).
 2. **Traceability.** A decision log, an activity log and numbered experiments whose run folders are never overwritten (kept in the project, not in the portfolio).
 3. **Feedback cycles.** Teacher meetings, portfolio reviews, presentations and stakeholder demos; each led to a documented change (E5).
-4. **Data management.** Raw data outside version control with a second copy and a manifest; processing on premises.
+4. **Data management.** Raw data outside version control with a second copy; processing on premises.
 
 - Learning outcomes: manage and control.
 - Evidence: E1, E5.
@@ -154,24 +153,28 @@ The project was controlled with planning, logs and regular feedback.
 
 ### 6.1 Self-Reflection
 
-- Structured by the professional skills: personal leadership, investigative problem solving, targeted interaction, future-oriented organization.
+TABLE VI reflects on my development, structured by the four professional skills.
+
+TABLE VI. Self-reflection per professional skill
+
+| Professional skill | What happened | Lesson |
+|---|---|---|
+| Investigative problem solving | When an approach failed, I analysed the errors and changed the approach instead of tuning it further. | Test the riskiest assumption first with the simplest prototype. |
+| Targeted interaction | Demos to the stakeholders gave clearer direction than documents; teacher feedback reshaped the paper and the metrics. | Show a working result early instead of a plan only. |
+| Personal leadership | I learned 3D reconstruction and open-vocabulary detection from scratch, mainly by experimenting. Detailed documentation sometimes took more time than its content needed. | Keep documentation in proportion to the decision it supports. |
+| Future-oriented organization | Licenses, data security and on-premises processing were checked from the start, so the result can be used commercially. | Plan the evaluation data early; record it before the final iteration. |
+
 - Learning outcomes: Professional Skills.
 - Evidence: E5.
 
 ### 6.2 Project Evaluation
 
-- What worked, what did not, with reasons (e.g., scope changes, out-of-memory crashes, small dataset).
-- Evidence: E6.
+1. **What worked.** An end-to-end prototype early in the project, refined in short iterations, gave results that steered both the design and the scope. Stakeholder demos aligned the output with what Heijmans needs. The evaluation pipeline is reusable for other methods and devices.
+2. **What could be improved.** The scope changed several times (Section 3), so the evaluation data was recorded only at the end. As a result, the dataset is small and the localization is not evaluated properly. Out-of-memory crashes of the GPU stopped some detections, which lowered part of the results. The project plan was not updated after the scope changes.
 
-## 7. Advise
+- Evidence: E1, E6.
 
-- Next steps for Heijmans after the project, not open tasks.
-- Which device for which inspection goal (precision vs recall).
-- Larger dataset, targeted tests for wall sockets and duplicates, comparison with a fine-tuned detector on the same evaluation pipeline.
-- Learning outcomes: Software advise (L4), Hardware Interfacing advise (L3).
-- Evidence: E6.
-
-## 8. Evidence
+## 7. Evidence
 
 | ID | Document | Location |
 |---|---|---|
@@ -185,31 +188,3 @@ The project was controlled with planning, logs and regular feedback.
 ## References
 
 [1] HBO-i, "ICT research methods." [Online]. Available: https://ictresearchmethods.nl/
-
----
-
-## Notes
-
-Overall description of the methodology of the research process
-
-https://www.hbo-i.nl/wp-content/uploads/2024/05/24040_HBOi_Domeinbeschrijving_ENG.pdf
-
-Learing outcomes: analysis -> design -> realization. Every transition between them is advice. The entire process of being in control of the project is manage and control.
-
-ICT Research methods:
-
-It is mostly about the process itself. Contents:
-1) context and challenges being addressed
-2) problem analysis
-3) research questions
-4) conclusions
-5) process: the biggest part of the document; based on the research questions; more concise than in the paper, i.e., methods (supported by background research and teachers' feedback) and results. Contributions to the learning outcomes.
-
-- Retrospective: self-reflection (for yourself and your development), evaluation (on the project)
-
-- Advise: further steps after the end of the project; not the tasks did not do in your TODO list
-
----
-
-- Add the usage of criteria-based decision making.
-- Explain the different families of algorithms as a brief overview.
