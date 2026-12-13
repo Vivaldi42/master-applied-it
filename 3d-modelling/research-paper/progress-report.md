@@ -1,4 +1,6 @@
-# Progress Report: Finding Building Assets From Consumer Video
+# Finding Fire Safety Assets in Buildings From Consumer Video Without Training Data
+# Progress Report
+# Vladislav Stefanov
 
 ## 1. Context and Challenges
 
