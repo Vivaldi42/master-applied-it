@@ -270,7 +270,7 @@ The reusable evaluation pipeline allows other detectors to be compared. A fine-t
 
 # 5. Conclusion
 
-A local pipeline that turns one consumer walkthrough video into an asset list with photos finds distinctive safety assets on all three tested devices without any training data, but it misses almost all wall sockets. The smartphone produces the most precise list. The 360° camera finds nearly every asset apart from sockets, at the cost of many duplicates and false positives. The evaluation pipeline provides a baseline against which other detection and reconstruction methods can be compared.
+Without training data, open-vocabulary detection on consumer walkthrough video finds distinctive safety assets but misses almost all wall sockets. The on-premises pipeline of this study turns one video into a point and a photo per detected asset by prompting SAM 3 with the name of each asset type, and it was evaluated with a smartphone, smart glasses, and a 360° camera in three scenes. Fire extinguishers, fire hose reels, and emergency exit signs were found with every device, although each type had only a few instances. The smartphone produced the most precise asset list, and the 360° camera found nearly all assets other than wall sockets, at the cost of more duplicates, more false positives, and a longer processing time. The reusable evaluation pipeline provides a baseline against which other detection and reconstruction methods can be compared, and its next step is the evaluation of localization.
 
 # References
 
