@@ -4,9 +4,11 @@
 header-includes:
   - \usepackage[labelsep=period]{caption}
   - \renewcommand{\figurename}{Fig.}
+  - \usepackage{lineno}
+  - \linenumbers
 ---
 
-# Title: Open-vocabulary detection on consumer walkthrough video finds safety assets but misses wall sockets
+# Title: Finding Fire Safety Assets in Buildings From Consumer Video Without Training Data
 # Author: Vladislav Stefanov
 
 **Abstract**
@@ -16,7 +18,7 @@ Asset information in existing buildings is often incomplete, and recording it on
 **Glossary**
 
 | Term | Meaning |
-|---|---|
+|---|---------|
 | BIM | Building information modeling |
 | MEP | Mechanical, electrical and plumbing (building services) |
 | Camera pose | Position and orientation of the camera when a frame was recorded |
@@ -27,6 +29,11 @@ Asset information in existing buildings is often incomplete, and recording it on
 | Precision | Share of the detected assets that are correct |
 | Recall | Share of the ground-truth assets that are found |
 | F1-score | Harmonic mean of precision and recall |
+| GPU | Graphics processing unit |
+| fps | Frames per second |
+| MoGe-2 | Model that estimates metric depth from a single image |
+| YOLOE | Real-time open-vocabulary object detector |
+| BoT-SORT | Multi-object tracking algorithm that links detections across video frames |
 
 # 1. Introduction
 
@@ -40,7 +47,7 @@ For measuring a building, laser scanning is widely used, but turning scans into 
 
 Pretrained open-vocabulary models such as SAM 3 now detect, segment and track objects named in a text prompt, also on datasets they were not trained on [6]. Structure from motion (SfM), for example with COLMAP, recovers the camera pose (i.e., the position and orientation of the camera) in each frame [7]. It is still unclear whether these models, combined with SfM, give a reliable inventory of building assets.
 
-## 1.2 Related work
+## 1.2 Related Work
 
 Previous studies have detected building assets in images from different capture devices, using either trained or open-vocabulary detectors. They also differ in the number of asset types they cover and in whether they evaluate each physical asset or each detection in an image [8, 9, 10].
 
@@ -61,21 +68,21 @@ To address both gaps, this study evaluates open-vocabulary detection per asset o
 1. **A reusable evaluation pipeline.** It consists of a capture protocol, a hand-counted ground truth, the labeling of every detected point and precision and recall. It is applied to 59 assets of seven types in three scenes, each recorded along the same route with a smartphone, smart glasses and a 360° camera.
 2. **Asset detection pipeline.** An on-premises pipeline turns one walkthrough video into a point and a photo per detected asset. Instead of a trained detector, it prompts SAM 3 [6] with the name of each asset type. Its results on these data serve as a baseline against which other detection methods can be compared. Because each detected asset also has a 3D position, the evaluation can be extended to localization once ground-truth positions are measured.
 
-The rest of the paper follows the order of the work. Section 2 describes the design constraints, the evaluation pipeline with its metrics, the evaluation data, and the detection pipeline. Section 3 reports the results per device and per asset type. Section 4 interprets the results, compares them with earlier studies and states the limitations and future work. Section 5 concludes the paper.
+The rest of the paper follows the order of the work. Section 2 describes the design constraints, the evaluation pipeline with its metrics, the evaluation data, and the detection pipeline. Section 3 reports the detection results per device and per asset type, the pose coverage, the processing time, and the GPU memory. Section 4 interprets the results, compares them with earlier studies and states the limitations and future work. Section 5 concludes the paper.
 
 # 2. Methods
 
-## 2.1 Design constraints
+## 2.1 Design Constraints
 
 The requirements were set with a company that performs building inventory inspections. The output has to be an asset list with the count and the approximate position of each asset per type, plus a photo of each asset so that an inspector can check it. The only input is one walkthrough video of a floor, without a floor plan, since low-cost video capture is the reason for this study [1], [4]. All processing runs on a local workstation, so that building data does not leave the premises. All models and code have a license for commercial use, so that a company can apply the pipeline in practice. The correctness of the asset list is measured with standard detection metrics (Section 2.2.3). Suitability for handheld and wearable capture is tested by recording the same route with three consumer devices.
 
-## 2.2 Evaluation pipeline
+## 2.2 Evaluation Pipeline
 
 Detection methods are evaluated in a pipeline in which the method under test is a replaceable step (Fig. 1). The pipeline records walkthrough videos with a fixed capture protocol, passes each video to the method under test, and scores the detected assets against a hand-counted ground truth. Any method that outputs a list of detected assets, each with a type and a photo, can take this place. In this paper, the method under test is the detection pipeline of Section 2.4 (Fig. 2).
 
 ![Evaluation pipeline. Each walkthrough video, recorded with the capture protocol, is processed by the method under test. Its detected assets, each with a type and a photo, are labeled against a hand-counted ground truth and then evaluated. The method under test is replaceable; in this paper, it is the detection pipeline of Fig. 2.](figures/evaluation.png)
 
-### 2.2.1 Capture protocol
+### 2.2.1 Capture Protocol
 
 Each scene is recorded with a fixed capture protocol, so that differences between videos come from the device and not from the walk:
 
@@ -86,7 +93,7 @@ Each scene is recorded with a fixed capture protocol, so that differences betwee
 5. The walk enters every room and corridor of the region of interest and turns once inside each room.
 6. The ceiling is kept in view regularly, and the lens is never covered by a hand.
 
-### 2.2.2 Ground truth and labeling
+### 2.2.2 Ground Truth and Labeling
 
 Both the ground truth and the labels of the detected assets are made by hand. The ground truth is the number of assets per type inside the region of interest, which consists of the rooms and corridors that the walk enters; a double door counts as one door. Every detected asset is labeled from its photo as correct, duplicate, or false positive. A detected asset is correct when its photo shows an asset of the prompted type, and a duplicate when that asset already has a correct detection; any other detection is a false positive. The position of a detected asset is not compared with a ground-truth position, so the evaluation measures detection and counting but not localization.
 
@@ -100,7 +107,7 @@ Precision is the share of the detected assets that are correct, so duplicates lo
 
 The cost of a method is measured with its processing time and its peak GPU memory. Processing time is the wall-clock time from the input video to the output of the method on the workstation described in Section 2.4. Peak GPU memory is the largest amount of GPU memory allocated by SAM 3 during the detection of one asset type; the memory of the other steps was not recorded. For the detection pipeline of this paper, pose coverage is reported as well: the share of the frames given to SfM that receive a camera pose in the largest reconstructed model. An asset that is seen only in frames without a pose cannot be located.
 
-## 2.3 Evaluation data
+## 2.3 Evaluation Data
 
 The evaluation data consist of nine videos: three scenes, each recorded with three consumer devices. The scenes are a lecture podium in a university building (scene001), an office space in a university building (scene002), and a basement hall in an office building (scene003). The protocol specified 1080p for the S25 (Table I), but all three S25 videos were recorded in 4K; the detection pipeline scales both to the same frame size of 1920 x 1080 pixels (Section 2.4). The 360° videos were exported from the Insta360 phone app as equirectangular 4K videos, and the glasses videos were transferred through the Meta AI phone app.
 
@@ -129,7 +136,7 @@ TABLE II. Ground truth per scene
 
 Wall sockets make up 36 of the 59 assets, so the pooled scores are also reported without them.
 
-## 2.4 Asset detection pipeline
+## 2.4 Asset Detection Pipeline
 
 The detection pipeline locates assets with an open-vocabulary detector that is prompted with the name of each asset type, so it needs no training data (Fig. 2). One command converts a walkthrough video into a 3D floor model: a room scan, walls derived from the floor outline, and one point with a photo per detected asset.
 
@@ -152,16 +159,9 @@ All runs used one workstation with two NVIDIA GeForce RTX 4090 GPUs (24 GB each)
 
 # 3. Results
 
-<!-- OPEN ITEMS (from Methods, 2026-12-13)
-- 4.1 Interpretation (parking list from Results): no device leads in both P and R, S25 highest F1; glasses and Insta360 same F1 for opposite reasons; results differ more between scenes than devices, driven by the share of wall sockets; S25 scene003 lowest pose coverage (66 %) but highest F1 (0.76); Insta360 about 4.5 times the processing time of the other devices for higher recall; out-of-memory crashes below 24 GB recorded peak, possibly COLMAP sharing GPU 0 (unverified); doors crash most often and give most duplicates (hypothesis).
-- 4.2 Limitations: photo-based matching (no localization), single annotator, SAM 3 out-of-memory crashes (door recall of S25/glasses likely understated; ceiling light, not scored, crashed in all 9 videos), per-video coordinate frame.
-- 4.3 Future work: localization evaluation with measured ground-truth positions (promised in contribution 2).
-- Availability statement (code and data on request) before References.
--->
-
 This section reports the detection results and the cost of the pipeline. Sections 3.1 and 3.2 give precision, recall, and F1 per device and per asset type, pooled over the three scenes unless stated otherwise. Sections 3.3 and 3.4 give the pose coverage, the processing time, and the peak GPU memory per video.
 
-## 3.1 Asset detection per device
+## 3.1 Asset Detection per Device
 
 Table III shows the pooled results per device. The S25 reaches a precision of 0.57, a recall of 0.27, and an F1 of 0.37. The glasses reach 0.42, 0.25, and 0.32, and the Insta360 reaches 0.26, 0.42, and 0.32. The Insta360 produces 95 points, of which 25 are correct, 16 are duplicates, and 54 are false positives. Without wall sockets (23 assets), the recall is 0.65 for the S25, 0.61 for the glasses, and 0.96 for the Insta360, and the F1 is 0.64, 0.52, and 0.42, respectively.
 
@@ -183,7 +183,7 @@ TABLE IV. F1 per scene and device
 | scene002 | 18 | 8 | 0.37 | 0.33 | 0.50 |
 | scene003 | 11 | 0 | 0.76 | 0.56 | 0.33 |
 
-## 3.2 Asset detection per asset type
+## 3.2 Asset Detection per Asset Type
 
 Table V breaks the results down by asset type. Fire extinguishers, fire hose reels, and emergency exit signs reach a recall of 1.00 on all three devices, with two instances per device. Wall sockets reach a recall of 0.03 with the S25 and the glasses and 0.08 with the Insta360. Interior doors account for 14 of the 16 Insta360 duplicates.
 
@@ -201,7 +201,7 @@ TABLE V. Precision (P), recall (R), and F1 per asset type, pooled over the scene
 
 Note: GT, ground truth. P is undefined for the S25 light switch, which has no detections. Types with two or three instances per device change their recall by 0.33 to 0.50 with one more or one fewer correct detection.
 
-## 3.3 Pose coverage
+## 3.3 Pose Coverage
 
 Table VI gives the pose coverage per scene and device. Pooled over the scenes, 82.7 % of the S25 frames and 89.7 % of the glasses frames receive a pose in the largest model, and all Insta360 panoramas do. The lowest value is 66.2 % for the S25 in scene003. The remaining frames are either registered in one to five smaller models per video or not registered at all.
 
@@ -216,7 +216,7 @@ TABLE VI. Pose coverage: registered frames in the largest model / frames given t
 
 Note: For the Insta360, a frame is a panorama.
 
-## 3.4 Processing time and GPU memory
+## 3.4 Processing Time and GPU Memory
 
 Table VII gives the processing time and the peak GPU memory of SAM 3 per video. Processing takes 18.5 to 61.2 min for the S25, 20.3 to 46.9 min for the glasses, and 66.9 to 195.2 min for the Insta360, which is 7.1 to 10.5, 7.2 to 9.3, and 34.3 to 43.3 times the video length, respectively. The peak GPU memory is 8.9 to 18.7 GB for the S25, 7.7 to 16.1 GB for the glasses, and 9.3 to 13.6 GB per view for the Insta360. SAM 3 ran out of memory for interior doors in five of the six S25 and glasses videos and for five scored types on two views of the Insta360 video of scene003.
 
@@ -258,7 +258,7 @@ The evaluation measures detection, not localization. Every detected point was la
 
 Out-of-memory crashes of SAM 3 and missing camera poses lower some results. The detection of interior doors stopped in five of the six S25 and glasses videos, with the last door detection at 50 to 82 % of the frames, so the door recall of these devices is likely understated. In the Insta360 video of scene003, five scored types failed on two of the eight views. Ceiling lights, which were not scored, crashed in all nine videos. Only 66 to 95 % of the S25 and glasses frames received a pose, and an asset seen only in frames without a pose cannot be located; how many assets this affected was not measured.
 
-## 4.3 Future work
+## 4.3 Future Work
 
 The error sources in Section 3 and the limitations in Section 4.2 lead to five directions for future work: localization, complete runs, fewer detection errors, a larger and double-labeled dataset, and other methods.
 
