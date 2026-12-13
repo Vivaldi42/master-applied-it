@@ -55,7 +55,7 @@ None of these studies evaluates open-vocabulary detection per asset for several 
 To address both gaps, this study evaluates open-vocabulary detection per asset on several asset types and compares consumer capture devices on the same route. Its contributions are:
 
 1. **A reusable evaluation pipeline.** It consists of a capture protocol, a hand-counted ground truth, the labeling of every detected point and precision and recall. It is applied to 59 assets of seven types in three scenes, each recorded along the same route with a smartphone, smart glasses and a 360° camera.
-2. **Asset detection pipeline.** An on-premises pipeline turns one walkthrough video into a point and a photo per detected asset. Instead of a trained detector, it prompts SAM 3 [6] with the name of each asset type. Its results on these data serve as a baseline against which other detection and localization methods can be compared.
+2. **Asset detection pipeline.** An on-premises pipeline turns one walkthrough video into a point and a photo per detected asset. Instead of a trained detector, it prompts SAM 3 [6] with the name of each asset type. Its results on these data serve as a baseline against which other detection methods can be compared. Because each detected asset also has a 3D position, the evaluation can be extended to localization once ground-truth positions are measured.
 
 The rest of the paper follows the order of the work. Section 2 describes the design constraints, the evaluation pipeline with its metrics, the evaluation data, and the detection pipeline. Section 3 reports the results per device and per asset type. Section 4 interprets the results, compares them with earlier studies and states the limitations and future work. Section 5 concludes the paper.
 
@@ -151,7 +151,7 @@ All runs used one workstation with two NVIDIA GeForce RTX 4090 GPUs (24 GB each)
 <!-- OPEN ITEMS (from Methods, 2026-12-13)
 - Results: 2-3 sentence intro; add F1, pose coverage, processing time, peak GPU memory; recount S25/glasses pose coverage from the COLMAP models; one number format in tables.
 - 4.2 Limitations: photo-based matching (no localization), single annotator, SAM 3 out-of-memory crashes (door recall of S25/glasses likely understated), per-video coordinate frame.
-- Contribution 2: "detection and localization methods" overclaims localization.
+- 4.3 Future work: localization evaluation with measured ground-truth positions (promised in contribution 2).
 - Availability statement (code and data on request) before References.
 -->
 
