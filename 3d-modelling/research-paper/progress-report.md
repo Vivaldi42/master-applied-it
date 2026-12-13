@@ -1,15 +1,5 @@
 # Progress Report: Finding Building Assets From Consumer Video
 
-Outline. Each section lists its main points, the learning outcomes it shows and its evidence (E-numbers, see Section 8).
-
-## 0. Learning Outcome Overview
-
-- Table: learning outcome (layer, activity, level) x report section x evidence.
-- Layers: Software (level 4), Hardware Interfacing (level 3), Professional Skills.
-- Activities: analysis, advise, design, realization, manage and control.
-- Analysis and advise are already shown in E1 to E3; this report adds design, realization and manage and control.
-- One sentence on the method framework: the ICT research methods (library, field, lab, showroom, workshop) label each step in Section 5.
-
 ## 1. Context and Challenges
 
 Heijmans maintains large buildings and needs a reliable list of the assets in each building before a maintenance contract starts. The list handed over by the previous maintainer is often incomplete or outdated, so an inspector records every asset by hand, which takes days to weeks per building (E2). This project investigates whether a walkthrough video recorded with a consumer device can reduce this effort (E1). The main challenges are:
@@ -79,11 +69,13 @@ TABLE I. Scope changes
 
 ## 5. Process
 
-The research followed the sub-questions in order: analysis (SQ1, SQ2), design and realization in iterations (SQ3) and evaluation (SQ4). Every transition between these steps was advice: the method selection after the analysis, the next design choice after each iteration and the recommendations after the evaluation (Section 7). Each step used methods of the ICT research methods framework [1]. Feedback from teachers and stakeholders was collected after each step and steered the next one (E5). The tables below name the method and strategy of each step, the feedback that shaped it and the learning outcome it shows.
+The research followed the sub-questions in order: analysis (SQ1, SQ2), design and realization in iterations (SQ3) and evaluation (SQ4). Every transition between these steps was advice: the method selection after the analysis, the next design choice after each iteration and the recommendations after the evaluation (E6). Each step used methods of the ICT research methods framework [1]. Feedback from teachers and stakeholders was collected after each step and steered the next one (E5). TABLES II to V name the method and strategy of each step, the feedback that shaped it and the learning outcome it shows.
 
 ### 5.1 SQ1: Requirements and Metrics
 
 The requirements were set with the stakeholders, and the metrics were chosen from literature and revised when the results had to be compared with other studies.
+
+TABLE II. Process of SQ1
 
 | Step | Method (strategy) | Steered by | Learning outcome |
 |---|---|---|---|
@@ -99,6 +91,8 @@ The requirements were set with the stakeholders, and the metrics were chosen fro
 
 A long list of methods was reduced to a short list with criteria-based decision making. The outcome was advice on which methods to test first.
 
+TABLE III. Process of SQ2
+
 | Step | Method (strategy) | Steered by | Learning outcome |
 |---|---|---|---|
 | Overview of method families per pipeline stage | Literature study (Library) | Explain the families of algorithms as a brief overview | Software analysis (L4) |
@@ -113,6 +107,8 @@ A long list of methods was reduced to a short list with criteria-based decision 
 
 The solution was built as an end-to-end prototype and refined in iterations. Each iteration was tested, its errors were analysed and the next design choice followed from what did and did not work. Demos to the stakeholders changed the scope twice (Section 3).
 
+TABLE IV. Iterations of SQ3
+
 | Iteration | Question | Methods (strategy) | Steered by | Learning outcome |
 |---|---|---|---|---|
 | 1. Detection only | Can a detector count assets from video alone? | Prototyping (Workshop), root cause analysis (Workshop) | Midterm review: build a limited end-to-end pipeline; compare SAM 3 with YOLO | Software design, realization and advise (L4) |
@@ -126,6 +122,8 @@ Hardware interfacing is part of every iteration. The pipeline acquires sensor da
 ### 5.4 SQ4: Evaluating the Solution
 
 The evaluation method was defined before the methods were compared, so that every device and every future method is tested in the same way.
+
+TABLE V. Process of SQ4
 
 | Step | Method (strategy) | Steered by | Learning outcome |
 |---|---|---|---|
