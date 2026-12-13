@@ -1,4 +1,142 @@
-Progress report
+# Progress Report: Finding Building Assets From Consumer Video
+
+Outline. Each section lists its main points, the learning outcomes it shows and its evidence (E-numbers, see Section 8).
+
+## 0. Learning Outcome Overview
+
+- Table: learning outcome (layer, activity, level) x report section x evidence.
+- Layers: Software (level 4), Hardware Interfacing (level 3), Professional Skills.
+- Activities: analysis, advise, design, realization, manage and control.
+- Analysis and advise are already shown in E1 to E3; this report adds design, realization and manage and control.
+- One sentence on the method framework: the ICT research methods (library, field, lab, showroom, workshop) label each step in Section 5.
+
+## 1. Context and Challenges
+
+- Heijmans maintains buildings; at contract handover the asset inventory is incomplete or outdated.
+- Current process: visual inspection with manual recording, days to weeks per building.
+- Challenges: no training data per asset type, no cloud processing (on-premises), consumer capture devices, licences for commercial use.
+- Learning outcomes: Software analysis (L4).
+- Evidence: E1, E2.
+
+## 2. Problem Analysis
+
+- Summary of the problem analysis: stakeholders, current process, problem statement.
+- Refer to E2 instead of repeating it.
+- Learning outcomes: Software analysis (L4), Hardware Interfacing analysis (L3).
+- Evidence: E2, E5.
+
+## 3. Research Questions
+
+- Main question and SQ1 to SQ4 from the project plan.
+- How the scope changed: counts only, then count and localise, then abstract floor model, then device comparison with an evaluation pipeline.
+- Table: scope version x date x trigger (feedback or experiment result).
+- Learning outcomes: manage and control.
+- Evidence: E1, E5.
+
+## 4. Conclusions
+
+- One answer per sub-question, without detailed numbers.
+- Answer to the main question.
+- Evidence: E6.
+
+## 5. Process
+
+Structure per sub-question: method (ICT research method), what was done, decision with criteria, feedback that changed it, result. Results in short; details in the paper.
+
+### 5.1 SQ1: Requirements and Metrics
+
+- Requirements set with the company: field.
+- Requirements as in the paper (Section 2.1):
+  - output: asset list with count and approximate position per type, plus a photo per asset;
+  - input: one walkthrough video of a floor, no floor plan;
+  - processing on a local workstation;
+  - models and code licensed for commercial use;
+  - handheld and wearable capture, tested with three consumer devices.
+- Metrics as in the paper (Section 2.2.3):
+  - detection quality: precision, recall and F1 per asset type, as in related work;
+  - cost: processing time and peak GPU memory;
+  - pose coverage.
+- Learning outcomes: Software analysis (L4).
+- Evidence: E6.
+
+### 5.2 SQ2: Approaches and Their Limitations
+
+- Background research: library.
+- Brief overview of algorithm families: photogrammetry and SfM, Gaussian splatting, feed-forward reconstruction, closed-set and open-vocabulary detection, semantic 3D mapping.
+- Criteria-based selection: commercial licence, on-premises, video-only input, no training data, run time.
+- Table: candidate x criteria x selected or excluded (e.g., SAM 3, YOLOE, COLMAP, GLOMAP, MoGe-2, SpatialLM, MASt3R).
+- Learning outcomes: Software analysis and advise (L4).
+- Evidence: E3.
+
+### 5.3 SQ3: Developing a Solution
+
+Iterations in time order; each with its trigger, design choice and result. Choices followed from experiments: what worked was kept, what did not was dropped.
+
+1. Detection only (earlier iteration, not in the paper): SAM 3 counts, YOLOE comparison, focus on fire extinguishers. Lab.
+2. Count and localise (earlier iteration, not in the paper): COLMAP poses, asset points, Gaussian splat viewer, stakeholder demo. Lab, showroom.
+3. Abstract floor model (final pipeline, in the paper): one walk, floor outline, one point and photo per asset. Lab, workshop.
+
+- Hardware interfacing:
+  - device selection and capture protocol (S25, Ray-Ban Meta, Insta360 X6);
+  - data transfer through vendor apps, 4K vs 1080p, equirectangular to 12 perspective views, global SfM for 360°;
+  - GPU memory limits and fixes (one process per type, frames in RAM, one type per GPU).
+- Argue why this is hardware interfacing: sensor choice, sensor setup, data acquisition, device-specific data formats, compute constraints.
+- Learning outcomes: Software design and realization (L4), Hardware Interfacing design and realization (L3).
+- Evidence: E4, E6 (pipeline figure).
+
+### 5.4 SQ4: Evaluating the Solution
+
+- Evaluation pipeline: capture protocol, hand-counted ground truth, labelling of every detected point, metrics. Lab.
+- Three scenes x three devices, 59 assets of seven types.
+- Key results: per device (precision vs recall), per asset type (safety assets found, wall sockets missed), pose coverage, processing time, GPU memory.
+- Learning outcomes: Software realization (L4), Hardware Interfacing analysis (L3).
+- Evidence: E6.
+
+### 5.5 Managing the Project
+
+- Planning in sprints vs actual course; scope changes and their triggers.
+- Decision log, activity log, experiment numbering, run folders never overwritten (kept in the project, not in the portfolio).
+- Feedback cycles: teachers, Feedpulse, stakeholder demo; what changed after each.
+- Data management: raw data on SSD and external disk with a manifest, GDPR, on-premises processing.
+- Learning outcomes: manage and control.
+- Evidence: E1, E5.
+
+## 6. Retrospective
+
+### 6.1 Self-Reflection
+
+- Structured by the professional skills: personal leadership, investigative problem solving, targeted interaction, future-oriented organization.
+- Learning outcomes: Professional Skills.
+- Evidence: E5.
+
+### 6.2 Project Evaluation
+
+- What worked, what did not, with reasons (e.g., scope changes, out-of-memory crashes, small dataset).
+- Evidence: E6.
+
+## 7. Advise
+
+- Next steps for Heijmans after the project, not open tasks.
+- Which device for which inspection goal (precision vs recall).
+- Larger dataset, targeted tests for wall sockets and duplicates, comparison with a fine-tuned detector on the same evaluation pipeline.
+- Learning outcomes: Software advise (L4), Hardware Interfacing advise (L3).
+- Evidence: E6.
+
+## 8. Evidence
+
+| ID | Document | Location |
+|---|---|---|
+| E1 | Project plan | `project_plan.md` |
+| E2 | Problem analysis | `research-mind-map/problem-analysis.md` |
+| E3 | Background research document | `research-mind-map/background-research-document.md` |
+| E4 | Architecture | `architecture/architecture.md`, `architecture/abstract-model-floor.md` |
+| E5 | Feedpulse feedback | `feedpulse-feedback.md` |
+| E6 | Research paper | `research-paper/research-paper.pdf` |
+
+---
+
+## Notes
+
 Overall description of the methodology of the research process
 
 https://www.hbo-i.nl/wp-content/uploads/2024/05/24040_HBOi_Domeinbeschrijving_ENG.pdf
@@ -7,22 +145,16 @@ Learing outcomes: analysis -> design -> realization. Every transition between th
 
 ICT Research methods:
 
-It is mostly about the process itself. Contents: 
+It is mostly about the process itself. Contents:
 1) context and challenges being addressed
 2) problem analysis
 3) research questions
 4) conclusions
-5) process: the biggest part of the document; based on the research questions; more concise than in the paper, i.e., methods (supported by background research and teachers' feedback) and results
+5) process: the biggest part of the document; based on the research questions; more concise than in the paper, i.e., methods (supported by background research and teachers' feedback) and results. Contributions to the learning outcomes.
 
 - Retrospective: self-reflection (for yourself and your development), evaluation (on the project)
 
 - Advise: further steps after the end of the project; not the tasks did not do in your TODO list
-
-- Reading guide - collection of all evidence descriptions
-
-- The S2 project: more chaotic problem; legal regulations.
-
-- Add also location in 3D space, not only object recognition in the image
 
 ---
 
