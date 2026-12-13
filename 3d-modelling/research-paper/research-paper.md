@@ -31,7 +31,7 @@ Pretrained open-vocabulary models such as SAM 3 now detect, segment and track ob
 
 ## B. Related work
 
-Previous studies have detected building assets in images from different capture devices, using either trained or open-vocabulary detectors. They also differ in the number of asset types they cover and in whether they evaluate each physical asset or each detection in an image.
+Previous studies have detected building assets in images from different capture devices, using either trained or open-vocabulary detectors. They also differ in the number of asset types they cover and in whether they evaluate each physical asset or each detection in an image [8, 9, 10].
 
 An open-set detector locates exit signs without training data in [8], but only for this one asset type. The signs are detected and located in the data of a professional indoor mobile mapping device, which records a point cloud and panoramas with depth maps. The detector, Grounding DINO, is used with a text prompt, because creating training data is time-consuming and costly. Each detection is projected into 3D with the depth map and the capture position, and the results are evaluated per image tile and per physical sign. Exit signs were chosen because they are placed in highly visible places. False positives are still removed manually.
 
