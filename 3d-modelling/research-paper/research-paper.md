@@ -54,9 +54,39 @@ The rest of the paper follows the order of the work. Section II describes the re
 
 # II. Methods
 
+<!-- WORKING PLAN: Methods revision (2026-12-13). Teacher: recipe that reproduces the results; explain the metrics; standard metrics; write the formulas.
+
+Proposed changes (verified against code and runs):
+1. Metrics paragraph (end of II-C) becomes its own subsection "D. Metrics" with symbols and formulas: C correct, D duplicate, F false positive points; N = C + D + F detected; G ground truth. P = C / N, R = C / G. Surplus C above G counts as F. Plus one sentence per metric on what it means for an inspector (P: how much of the list is wrong; R: how many assets are missing).
+2. Step 1, 360° case: panoramas are not downscaled (3840 x 1920); the views are 1280 x 1280 px. "At most 1920 px wide" is correct for S25 (1920 x 1080) and glasses (1504 x 2016, not scaled); keep it, add the 360° view size.
+3. Step 2, non-360 case: add "exhaustive matching" (the 360° case states sequential matching + global mapper).
+4. Table I / II-C: state that the protocol asked for 1080p on the S25, the videos were recorded in 4K and step 1 scales both to the same 1920 x 1080 frames. Add that the 360° video was exported at 4K in the Insta360 phone app.
+5. Capture protocol (N2) into II-C as a short numbered list: before (count ground truth, choose start point), settings (S25 landscape, 30 fps, stabilisation off), during (half speed, enter every room, turn once, ceiling in view, lens not covered).
+6. New paragraph "Implementation": two RTX 4090 GPUs, pycolmap 4.2.1, MoGe-2 ViT-L normal checkpoint, SAM 3 video predictor, the eight text prompts exactly as listed (incl. ceiling light).
+7. Labeling: state that one person labeled all points from the photos only. CONFIRMED: the author labeled all points from the photos and recorded all videos and the ground truth (no second annotator; add to IV-B Limitations).
+8. Paragraph "The floor outline comes from monocular depth..." (end of II-B) now only repeats step 5: merge into step 5 or delete.
+
+
+Steps to finish Methods (each: draft -> user review -> verify -> next):
+S1. D. Metrics: symbols, formulas, photo-based matching, surplus rule, duplicates as errors. Verify: recompute P and R from the label files against Tables III and IV.
+S2. II-B Pipeline: 360° view size (item 2), exhaustive matching + incremental mapper for non-360 (item 3), merge or delete the MoGe-2 paragraph (item 8). Verify every number in II-B against code and runs.
+S3. II-C Evaluation design: capture protocol list (item 5), 4K and 360° export (item 4), labeling sentence (item 7). Verify Table I with ffprobe on the videos and Table II against the ground-truth file.
+S4. Implementation paragraph (item 6): GPUs, versions, checkpoints, prompts. Verify versions in the conda environments.
+S5. Availability statement before References (Q5).
+S6. IV-B Limitations: photo-based matching (Q1), single annotator (item 7).
+S7. Final pass: recipe check (every step has inputs and parameters), American spelling in Methods, references cited in Methods match the list, PDF builds with pandoc.
+
+Questions:
+Q1. Matching: a point is "correct" by looking at its photo, not by a distance threshold to a ground-truth position. Other studies match by IoU or 3D distance, so the numbers are only comparable at the count level. DECIDED: keep photo-based matching; state it in Methods (D. Metrics) and in IV-B Limitations (localization not measured; comparison at count level only).
+Q2. Add F1 as a third metric (standard, one number per type), or keep only P and R? DECIDED: no F1; P and R only (F1 hides whether errors are false positives or misses; ground truth per type is 2-3 assets for most types).
+Q3. Duplicates count against precision. Keep, or report them separately (P over C + F only, duplicate rate apart)? DECIDED: keep; duplicates count as errors (standard in detection benchmarks; inspector opens every point). Duplicate column stays in Table III.
+Q4. SpatialLM licence: only source is the Hugging Face model card. Cite the model card as a reference, or drop the licence detail and keep "non-commercial licence"? DECIDED: drop SpatialLM and its reference; it was never tested and the floor outline is not evaluated.
+Q5. Code and data availability: code public, on request, or not stated? DECIDED: code and data on request; one availability statement (before References).
+-->
+
 ## A. Requirements and metrics
 
-The requirements come from the setting of building inventory inspections. The output has to be an asset list with the count and the approximate position of each asset per type, plus a photo of each asset so that an inspector can check it. The only input is one walkthrough video of a floor, without a floor plan, since low-cost capture is the reason for this study [1], [4]. All processing runs on a local workstation, so that building data does not leave the premises. The correctness of the asset list is measured with precision and recall after every detected point has been labelled by hand. Suitability for handheld and wearable capture is tested by recording the same route with three consumer devices.
+The requirements come from the setting of building inventory inspections. The output has to be an asset list with the count and the approximate position of each asset per type, plus a photo of each asset so that an inspector can check it. The only input is one walkthrough video of a floor, without a floor plan, since low-cost capture is the reason for this study [1], [4]. All processing runs on a local workstation, so that building data does not leave the premises. All models and code have a license for commercial use, so that a company can apply the pipeline in practice. The correctness of the asset list is measured with precision and recall after every detected point has been labelled by hand. Suitability for handheld and wearable capture is tested by recording the same route with three consumer devices.
 
 ## B. Pipeline
 
@@ -75,7 +105,7 @@ SAM 3 was chosen as the detector after an earlier test on six videos with nine f
 
 Detections are grouped into assets by their SAM 3 tracks, not in 3D. SAM 3 returns masks with object identities that are preserved across video frames [6], so the detections of one asset form one track before any 3D step. Track-based grouping needs only the 2D boxes and the camera poses. Open-vocabulary 3D instance segmentation instead assigns 2D predictions to 3D instance masks of a reconstructed scene [14], [15], and Fire-ART counts assets by clustering a labelled point cloud [9].
 
-The floor outline comes from monocular depth, because the pipeline uses only models with a licence for commercial use. The learned layout model SpatialLM [16] is therefore excluded: its released 1.1 weights carry a non-commercial licence (CC BY-NC 4.0). MoGe-2 recovers a metric-scale 3D point map of a scene from a single image [12], and these point maps are fused with the camera poses into the room scan of step 5.
+The floor outline comes from monocular depth: MoGe-2 recovers a metric-scale 3D point map of a scene from a single image [12], and these point maps are fused with the camera poses into the room scan of step 5.
 
 ## C. Evaluation design
 
@@ -192,4 +222,3 @@ A local pipeline that turns one consumer walkthrough video into an asset list wi
 
 [15] M. E. A. Boudjoghra *et al.*, "Open-YOLO 3D: Towards fast and accurate open-vocabulary 3D instance segmentation," in *Proc. Int. Conf. Learn. Represent. (ICLR)*, 2025. [Online]. Available: https://arxiv.org/abs/2406.02548
 
-[16] Y. Mao *et al.*, "SpatialLM: Training large language models for structured indoor modeling," in *Advances in Neural Information Processing Systems (NeurIPS)*, 2025. [Online]. Available: https://arxiv.org/abs/2506.07491

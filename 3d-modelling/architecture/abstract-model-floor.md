@@ -101,7 +101,7 @@ The same walk is recorded once with each device, one device after the other.
 
 | Device | Settings | Holding |
 |---|---|---|
-| Samsung Galaxy S25 | Rear main camera, landscape, 1080p, 30 fps, video stabilisation off | Chest height, tilted slightly upward |
+| Samsung Galaxy S25 | Rear main camera, landscape, 1080p, 30 fps, video stabilisation off. The scenes of 08-12-2026 were recorded in 4K (3840 x 2160); step 1 of the pipeline scales every frame to 1920 px wide, so 1080p gives the same frame size | Chest height, tilted slightly upward |
 | Insta360 X6 | 360° video mode, 30 fps | Selfie stick above the head, camera vertical |
 | Ray-Ban Meta glasses | Default video | Turn the head toward the ceiling in each room |
 

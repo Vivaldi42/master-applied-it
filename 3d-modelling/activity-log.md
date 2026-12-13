@@ -244,3 +244,12 @@
 - Every detected point (159, lights excluded) labelled by hand; `code/score_manual.py` writes `results/manual-scores.csv` (decision 77). Ground truth scene002 doors 3 → 4. Pooled over the 3 scenes (59 assets): S25 precision 0.57 / recall 0.27, glasses 0.42 / 0.25, Insta360 0.26 / 0.42. Most errors are false positives (86 of 159 points), mainly doors (Insta360 22, glasses 12); duplicates (17) are almost all Insta360 doors.
 - Lower-priority types (office chair, computer monitor, potted plant) left out of the scores (decision 78).
 - `visible.csv` per device removed: all assets of the three scenes appear in every video. `abstract-model-floor.md` (requirements, design status, E4 results, capture steps) and `code/README.md` updated to the current pipeline.
+
+## 13-12-2026
+
+- Paper Methods revision planned against the teacher feedback (recipe, metric formulas, standard metrics). Working plan with steps S1 to S7 stored as a comment under "II. Methods" in `research-paper/research-paper.md`.
+- Metric decisions: correct points are labelled from the photo only, without a position check (decision 80); no F1, precision and recall only (decision 81); duplicates count as errors in precision (decision 82).
+- SpatialLM and its reference removed from the paper; it was never tested and its licence source was the model card, not the cited paper (decision 83). The commercial-licence requirement moved to II-A.
+- Code and data available on request (decision 84). The author labelled all points and recorded all videos and the ground truth; no second annotator (to be stated in the limitations).
+- Checked: "at most 1920 px wide" holds for S25 (1920 x 1080) and glasses (1504 x 2016, not scaled); 360° panoramas are not scaled and the views are 1280 x 1280 px.
+- Next: S1, subsection "D. Metrics" with formulas, then recompute precision and recall from the label files.
