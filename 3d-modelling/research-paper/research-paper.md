@@ -9,6 +9,10 @@ header-includes:
 # Title: Open-vocabulary detection on consumer walkthrough video finds safety assets but misses wall sockets
 # Author: Vladislav Stefanov
 
+**Abstract**
+
+Asset information in existing buildings is often incomplete, and recording it on site is costly. Walkthrough videos from consumer devices are a low-cost input, and open-vocabulary detectors such as SAM 3 detect objects named in a text prompt without training data. It is unclear how reliably such detectors find building assets per physical asset and how the capture device affects the result. This paper presents an on-premises pipeline that turns one walkthrough video into a point and a photo per detected asset, using SAM 3 with the name of each asset type as the prompt and structure from motion for the camera poses. It also presents a reusable evaluation pipeline with a capture protocol, a hand-counted ground truth, and the labeling of every detected point. Three scenes with 59 assets of seven types were recorded with a smartphone, smart glasses, and a 360° camera. Fire extinguishers, fire hose reels, and emergency exit signs were found with every device, although each type had only two instances. Wall sockets, 36 of the 59 assets, were almost all missed, with a recall of at most 0.08. The smartphone reached the highest precision (0.57) and F1-score (0.37). The 360° camera reached the highest recall (0.42, and 0.96 without wall sockets) at 3.7 to 3.9 times the processing time of the other devices. The evaluation pipeline provides a baseline against which other detection methods can be compared.
+
 **Glossary**
 
 | Term | Meaning |
