@@ -25,10 +25,16 @@ Heijmans maintains large buildings and needs a reliable list of the assets in ea
 
 ## 2. Problem Analysis
 
-- Summary of the problem analysis: stakeholders, current process, problem statement.
-- Refer to E2 instead of repeating it.
+The problem analysis is based on interviews with stakeholders from Heijmans and was approved by them (E2). Its main findings are:
+
+1. **Process.** After the contract handover, an inspector walks through the building, records every asset with its condition according to NEN 2767 and compares the result with the handed-over list.
+2. **Problems.** The handed-over records are incomplete or outdated, because changes in a building are often not recorded. The inspection is repetitive and labor-intensive and requires several people.
+3. **Current mitigation.** Heijmans combines existing data sources and explores augmented reality, but both need a BIM model, which most maintained buildings do not have.
+4. **Capture.** The stakeholders chose AI wearables, such as smart glasses, worn by a person who walks through the building.
+5. **Data security.** Data is processed as locally as possible, preferably on Heijmans' own servers, because secret projects do not allow third-party applications.
+
 - Learning outcomes: Software analysis (L4), Hardware Interfacing analysis (L3).
-- Evidence: E2, E5.
+- Evidence: E2.
 
 ## 3. Research Questions
 
