@@ -149,41 +149,88 @@ All runs used one workstation with two NVIDIA GeForce RTX 4090 GPUs (24 GB each)
 # 3. Results
 
 <!-- OPEN ITEMS (from Methods, 2026-12-13)
-- Results: 2-3 sentence intro; add F1, pose coverage, processing time, peak GPU memory; recount S25/glasses pose coverage from the COLMAP models; one number format in tables.
-- 4.2 Limitations: photo-based matching (no localization), single annotator, SAM 3 out-of-memory crashes (door recall of S25/glasses likely understated), per-video coordinate frame.
+- 4.1 Interpretation (parking list from Results): no device leads in both P and R, S25 highest F1; glasses and Insta360 same F1 for opposite reasons; results differ more between scenes than devices, driven by the share of wall sockets; S25 scene003 lowest pose coverage (66 %) but highest F1 (0.76); Insta360 about 4.5 times the processing time of the other devices for higher recall; out-of-memory crashes below 24 GB recorded peak, possibly COLMAP sharing GPU 0 (unverified); doors crash most often and give most duplicates (hypothesis).
+- 4.2 Limitations: photo-based matching (no localization), single annotator, SAM 3 out-of-memory crashes (door recall of S25/glasses likely understated; ceiling light, not scored, crashed in 6 of 9 videos), per-video coordinate frame.
 - 4.3 Future work: localization evaluation with measured ground-truth positions (promised in contribution 2).
 - Availability statement (code and data on request) before References.
 -->
 
+This section reports the detection results and the cost of the pipeline. Sections 3.1 and 3.2 give precision, recall, and F1 per device and per asset type, pooled over the three scenes unless stated otherwise. Sections 3.3 and 3.4 give the pose coverage, the processing time, and the peak GPU memory per video.
+
 ## 3.1 Asset detection per device
 
-Table III shows the pooled results per device. The S25 has the highest precision (0.57), and the Insta360 has the highest recall (0.42). The Insta360 also produces more than three times as many points as the S25 (95 against 28), 16 of which are duplicates and 54 false positives. When wall sockets are left out, recall rises to 0.65 for the S25, 0.61 for the glasses and 0.96 for the Insta360, which then finds 22 of the remaining 23 assets.
+Table III shows the pooled results per device. The S25 reaches a precision of 0.57, a recall of 0.27, and an F1 of 0.37. The glasses reach 0.42, 0.25, and 0.32, and the Insta360 reaches 0.26, 0.42, and 0.32. The Insta360 produces 95 points, of which 25 are correct, 16 are duplicates, and 54 are false positives. Without wall sockets (23 assets), the recall is 0.65 for the S25, 0.61 for the glasses, and 0.96 for the Insta360, and the F1 is 0.64, 0.52, and 0.42, respectively.
 
 TABLE III. Pooled results per device over the three scenes (59 assets)
 
-| Device | Detected | Correct | Duplicate | False positive | Precision | Recall | Recall without sockets (23 assets) |
-|---|---|---|---|---|---|---|---|
-| Samsung Galaxy S25 | 28 | 16 | 1 | 11 | 0.57 | 0.27 | 0.65 |
-| Ray-Ban Meta glasses | 36 | 15 | 0 | 21 | 0.42 | 0.25 | 0.61 |
-| Insta360 X6 | 95 | 25 | 16 | 54 | 0.26 | 0.42 | 0.96 |
+| Device | Detected | Correct | Duplicate | False positive | Precision | Recall | F1 | Recall without sockets (23 assets) |
+|---|---|---|---|---|---|---|---|---|
+| Samsung Galaxy S25 | 28 | 16 | 1 | 11 | 0.57 | 0.27 | 0.37 | 0.65 |
+| Ray-Ban Meta glasses | 36 | 15 | 0 | 21 | 0.42 | 0.25 | 0.32 | 0.61 |
+| Insta360 X6 | 95 | 25 | 16 | 54 | 0.26 | 0.42 | 0.32 | 0.96 |
 
-The scenes give very different results. In scene003, which has no wall sockets, the S25 reaches a precision of 0.80 and a recall of 0.73, and the Insta360 finds all 11 assets at a precision of 0.20. In scene001, where 28 of the 30 assets are wall sockets, no device gets above a recall of 0.10.
+Table IV gives the F1 per scene and device. In scene003, which has no wall sockets, the S25 reaches a precision of 0.80, a recall of 0.73, and an F1 of 0.76, and the Insta360 finds all 11 assets at a precision of 0.20. In scene001, where 28 of the 30 assets are wall sockets, no device gets above a recall of 0.10 or an F1 of 0.15.
+
+TABLE IV. F1 per scene and device
+
+| Scene | Assets | Wall sockets | S25 | Glasses | Insta360 |
+|---|---|---|---|---|---|
+| scene001 | 30 | 28 | 0.15 | 0.12 | 0.14 |
+| scene002 | 18 | 8 | 0.37 | 0.33 | 0.50 |
+| scene003 | 11 | 0 | 0.76 | 0.56 | 0.33 |
 
 ## 3.2 Asset detection per asset type
 
-Table IV breaks the results down by asset type. Fire extinguishers, fire hose reels and emergency exit signs are found in every video that contains them, on all three devices, although each type has only two instances per device. Wall sockets are almost never found: 1 of 36 with the S25 and with the glasses, and 3 of 36 with the Insta360. Interior doors account for 14 of the 16 Insta360 duplicates.
+Table V breaks the results down by asset type. Fire extinguishers, fire hose reels, and emergency exit signs reach a recall of 1.00 on all three devices, with two instances per device. Wall sockets reach a recall of 0.03 with the S25 and the glasses and 0.08 with the Insta360. Interior doors account for 14 of the 16 Insta360 duplicates.
 
-TABLE IV. Recall (correct / ground truth) and precision per asset type, pooled over the scenes
+TABLE V. Precision (P), recall (R), and F1 per asset type, pooled over the scenes
 
-| Asset type | S25 recall | Glasses recall | Insta360 recall | S25 precision | Glasses precision | Insta360 precision |
+| Asset type | GT per device | S25 P | S25 R | S25 F1 | Glasses P | Glasses R | Glasses F1 | Insta360 P | Insta360 R | Insta360 F1 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Fire extinguisher | 2 | 0.67 | 1.00 | 0.80 | 0.67 | 1.00 | 0.80 | 0.50 | 1.00 | 0.67 |
+| Fire hose reel | 2 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| Emergency exit sign | 2 | 0.67 | 1.00 | 0.80 | 0.50 | 1.00 | 0.67 | 0.18 | 1.00 | 0.31 |
+| Security camera | 3 | 0.50 | 0.33 | 0.40 | 0.67 | 0.67 | 0.67 | 0.30 | 1.00 | 0.46 |
+| Interior door | 12 | 0.57 | 0.67 | 0.62 | 0.29 | 0.42 | 0.34 | 0.25 | 1.00 | 0.40 |
+| Light switch | 2 | - | 0.00 | 0.00 | 0.50 | 0.50 | 0.50 | 0.14 | 0.50 | 0.22 |
+| Wall socket | 36 | 0.25 | 0.03 | 0.05 | 0.20 | 0.03 | 0.05 | 0.23 | 0.08 | 0.12 |
+
+Note: GT, ground truth. P is undefined for the S25 light switch, which has no detections. Types with two or three instances per device change their recall by 0.33 to 0.50 with one more or one fewer correct detection.
+
+## 3.3 Pose coverage
+
+Table VI gives the pose coverage per scene and device. Pooled over the scenes, 82.7 % of the S25 frames and 89.7 % of the glasses frames receive a pose in the largest model, and all Insta360 panoramas do. The lowest value is 66.2 % for the S25 in scene003. The remaining frames are either registered in one to five smaller models per video or not registered at all.
+
+TABLE VI. Pose coverage: registered frames in the largest model / frames given to SfM
+
+| Scene | S25 | Glasses | Insta360 |
+|---|---|---|---|
+| scene001 | 828/876 (94.5 %) | 699/752 (93.0 %) | 1470/1470 (100 %) |
+| scene002 | 453/594 (76.3 %) | 596/657 (90.7 %) | 1024/1024 (100 %) |
+| scene003 | 260/393 (66.2 %) | 350/424 (82.5 %) | 585/585 (100 %) |
+| Pooled | 1541/1863 (82.7 %) | 1645/1833 (89.7 %) | 3079/3079 (100 %) |
+
+Note: For the Insta360, a frame is a panorama.
+
+## 3.4 Processing time and GPU memory
+
+Table VII gives the processing time and the peak GPU memory of SAM 3 per video. Processing takes 18.5 to 61.2 min for the S25, 20.3 to 46.9 min for the glasses, and 66.9 to 195.2 min for the Insta360, which is 7.1 to 10.5, 7.2 to 9.3, and 34.3 to 43.3 times the video length, respectively. The peak GPU memory is 8.9 to 18.7 GB for the S25, 7.7 to 16.1 GB for the glasses, and 9.3 to 13.6 GB per view for the Insta360. SAM 3 ran out of memory for interior doors in five of the six S25 and glasses videos and for five scored types on two views of the Insta360 video of scene003.
+
+TABLE VII. Processing time and peak GPU memory of SAM 3 per video
+
+| Scene | Device | Video length (s) | Processing time (min) | Time / video length | Peak GPU memory (GB) | Out of memory |
 |---|---|---|---|---|---|---|
-| Fire extinguisher | 2/2 | 2/2 | 2/2 | 0.67 | 0.67 | 0.50 |
-| Fire hose reel | 2/2 | 2/2 | 2/2 | 1.00 | 1.00 | 1.00 |
-| Emergency exit sign | 2/2 | 2/2 | 2/2 | 0.67 | 0.50 | 0.18 |
-| Security camera | 1/3 | 2/3 | 3/3 | 0.50 | 0.67 | 0.30 |
-| Interior door | 8/12 | 5/12 | 12/12 | 0.57 | 0.29 | 0.25 |
-| Light switch | 0/2 | 1/2 | 1/2 | - | 0.50 | 0.14 |
-| Wall socket | 1/36 | 1/36 | 3/36 | 0.25 | 0.20 | 0.23 |
+| scene001 | S25 | 351 | 61.2 | 10.5 | 18.7 | Interior door |
+| scene001 | Glasses | 301 | 46.9 | 9.3 | 16.1 | - |
+| scene001 | Insta360 | 294 | 195.2 | 39.8 | 9.3 | - |
+| scene002 | S25 | 238 | 31.1 | 7.9 | 16.5 | Interior door |
+| scene002 | Glasses | 263 | 37.8 | 8.6 | 14.9 | Interior door |
+| scene002 | Insta360 | 205 | 147.9 | 43.3 | 11.7 | - |
+| scene003 | S25 | 157 | 18.5 | 7.1 | 8.9 | Interior door |
+| scene003 | Glasses | 169 | 20.3 | 7.2 | 7.7 | Interior door |
+| scene003 | Insta360 | 117 | 66.9 | 34.3 | 13.6 | Five types on views 10 and 11 |
+
+Note: Peak GPU memory is the largest value over the scored types that completed; for the Insta360, it is the largest value of a single view. The memory of a type that ran out of memory was not recorded.
 
 # 4. Discussion
 
