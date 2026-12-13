@@ -150,7 +150,7 @@ All runs used one workstation with two NVIDIA GeForce RTX 4090 GPUs (24 GB each)
 
 <!-- OPEN ITEMS (from Methods, 2026-12-13)
 - 4.1 Interpretation (parking list from Results): no device leads in both P and R, S25 highest F1; glasses and Insta360 same F1 for opposite reasons; results differ more between scenes than devices, driven by the share of wall sockets; S25 scene003 lowest pose coverage (66 %) but highest F1 (0.76); Insta360 about 4.5 times the processing time of the other devices for higher recall; out-of-memory crashes below 24 GB recorded peak, possibly COLMAP sharing GPU 0 (unverified); doors crash most often and give most duplicates (hypothesis).
-- 4.2 Limitations: photo-based matching (no localization), single annotator, SAM 3 out-of-memory crashes (door recall of S25/glasses likely understated; ceiling light, not scored, crashed in 6 of 9 videos), per-video coordinate frame.
+- 4.2 Limitations: photo-based matching (no localization), single annotator, SAM 3 out-of-memory crashes (door recall of S25/glasses likely understated; ceiling light, not scored, crashed in all 9 videos), per-video coordinate frame.
 - 4.3 Future work: localization evaluation with measured ground-truth positions (promised in contribution 2).
 - Availability statement (code and data on request) before References.
 -->
@@ -248,7 +248,11 @@ The higher recall of the Insta360 comes at a higher processing time. For the thr
 
 ## 4.2 Limitations
 
-The evaluation covers three scenes with 59 assets, recorded on one day by one person, and each video was processed only once. The safety asset types have only two instances per device, so their complete recall is not a reliable estimate. Wall sockets dominate the ground truth and pull the pooled recall down, which is why the results are also given per type and without sockets. All detected points were labelled by one person from their photos. Ceiling lights and further asset types were not scored, and the position accuracy of the asset points was not measured.
+The evaluation data are small and unbalanced. The three scenes with 59 assets were recorded on one day by one person, and each video was processed once. Wall sockets make up 36 of the 59 assets, so the pooled results mainly reflect them. Each safety asset type has only two instances per device, so its recall of 1.00 is not a reliable estimate.
+
+The evaluation measures detection, not localization. Every detected point was labelled from its photo by one person, without a second annotator, and the position error of the points was not measured. Each video also has its own coordinate frame: the unit is the metre and the floor is at zero height, but the horizontal origin and orientation differ between videos. The positions of one asset can therefore not be compared across devices.
+
+Out-of-memory crashes of SAM 3 and missing camera poses lower some results. The detection of interior doors stopped in five of the six S25 and glasses videos, with the last door detection at 50 to 82 % of the frames, so the door recall of these devices is likely understated. In the Insta360 video of scene003, five scored types failed on two of the eight views. Ceiling lights, which were not scored, crashed in all nine videos. Only 66 to 95 % of the S25 and glasses frames received a pose, and an asset seen only in frames without a pose cannot be located; how many assets this affected was not measured.
 
 ## 4.3 Future work
 
