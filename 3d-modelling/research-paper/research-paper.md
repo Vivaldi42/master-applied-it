@@ -1,5 +1,11 @@
 <!-- pandoc research-paper.md -o research-paper.pdf --pdf-engine=xelatex -V geometry:margin=2.5cm -->
 
+---
+header-includes:
+  - \usepackage[labelsep=period]{caption}
+  - \renewcommand{\figurename}{Fig.}
+---
+
 # Title: Open-vocabulary detection on consumer walkthrough video finds safety assets but misses wall sockets
 # Author: Vladislav Stefanov
 
@@ -17,9 +23,9 @@
 | Precision | Share of the detected asset points that are correct |
 | Recall | Share of the ground-truth assets that are found |
 
-# I. Introduction
+# 1. Introduction
 
-## A. Background
+## 1.1 Background
 
 Building maintenance depends on accurate information about the components installed in a building and their locations. In maintenance, such a component is called an asset: a building element or piece of equipment that is inspected and maintained, such as a fire extinguisher, an exit sign, or a wall socket. In many existing buildings asset information is incomplete, obsolete or fragmented, which can cause time loss or cost increases in maintenance. The majority of existing buildings is not yet maintained with building information modeling (BIM), the digital model in which such maintenance information can be stored [1].
 
@@ -29,7 +35,7 @@ For measuring a building, laser scanning is widely used, but turning scans into 
 
 Pretrained open-vocabulary models such as SAM 3 now detect, segment and track objects named in a text prompt, also on datasets they were not trained on [6]. Structure from motion (SfM), for example with COLMAP, recovers the camera pose (i.e., the position and orientation of the camera) in each frame [7]. It is still unclear whether these models, combined with SfM, give a reliable inventory of building assets.
 
-## B. Related work
+## 1.2 Related work
 
 Previous studies have detected building assets in images from different capture devices, using either trained or open-vocabulary detectors. They also differ in the number of asset types they cover and in whether they evaluate each physical asset or each detection in an image [8, 9, 10].
 
@@ -43,16 +49,16 @@ Choosing between a trained and an open-vocabulary detector is a trade-off. A fin
 
 None of these studies evaluates open-vocabulary detection per asset for several asset types or compares consumer capture devices. The open-vocabulary detector in [8] is tested on exit signs alone, while the 15 asset types in [9] rely on a trained detector. Each study also records every building with one device, and the studies differ in building, asset types and device, so the effect of the device cannot be isolated. To the best of the author's knowledge, no other published study addresses either point.
 
-## C. Contributions
+## 1.3 Contributions
 
 To address both gaps, this study evaluates open-vocabulary detection per asset on several asset types and compares consumer capture devices on the same route. Its contributions are:
 
 1. **A reusable evaluation pipeline.** It consists of a capture protocol, a hand-counted ground truth, the labeling of every detected point and precision and recall. It is applied to 59 assets of seven types in three scenes, each recorded along the same route with a smartphone, smart glasses and a 360° camera.
 2. **Asset detection pipeline without training data.** An on-premises pipeline turns one walkthrough video into a point and a photo per detected asset. Instead of a trained detector, it prompts SAM 3 [6] with the name of each asset type. Its results on these data serve as a baseline against which other detection and localization methods can be compared.
 
-The rest of the paper follows the order of the work. Section II describes the design constraints, the evaluation pipeline with its metrics, the evaluation data, and the detection pipeline. Section III reports the results per device and per asset type. Section IV interprets the results, compares them with earlier studies and states the limitations and future work. Section V concludes the paper.
+The rest of the paper follows the order of the work. Section 2 describes the design constraints, the evaluation pipeline with its metrics, the evaluation data, and the detection pipeline. Section 3 reports the results per device and per asset type. Section 4 interprets the results, compares them with earlier studies and states the limitations and future work. Section 5 concludes the paper.
 
-# II. Methods
+# 2. Methods
 
 <!-- METHODS SKELETON (2026-12-13). Process: one paragraph at a time: draft -> facts checked against files -> user reads for argument -> verified. Verified paragraphs are not reopened before the final pass. New findings for other sections go to the parking lot. Decisions: decisions.md 79-87.
 
@@ -85,17 +91,17 @@ Parking lot (not now)
 - Final pass: American spelling ("labelled"), A1 sentence on P/R -> point to II-B, PDF build.
 -->
 
-## A. Design constraints
+## 2.1 Design constraints
 
 The requirements were set with a company that performs building inventory inspections. The output has to be an asset list with the count and the approximate position of each asset per type, plus a photo of each asset so that an inspector can check it. The only input is one walkthrough video of a floor, without a floor plan, since low-cost video capture is the reason for this study [1], [4]. All processing runs on a local workstation, so that building data does not leave the premises. All models and code have a license for commercial use, so that a company can apply the pipeline in practice. The correctness of the asset list is measured with precision and recall after every detected point has been labelled by hand. Suitability for handheld and wearable capture is tested by recording the same route with three consumer devices.
 
-## B. Evaluation pipeline
+## 2.2 Evaluation pipeline
 
-Detection methods are evaluated in a pipeline in which the method under test is a replaceable step (Fig. 1). The pipeline records walkthrough videos with a fixed capture protocol, passes each video to the method under test, and scores the detected assets against a hand-counted ground truth. Any method that outputs a list of detected assets, each with a type and a photo, can take this place. In this paper, the method under test is the detection pipeline of Section II-D (Fig. 2).
+Detection methods are evaluated in a pipeline in which the method under test is a replaceable step (Fig. 1). The pipeline records walkthrough videos with a fixed capture protocol, passes each video to the method under test, and scores the detected assets against a hand-counted ground truth. Any method that outputs a list of detected assets, each with a type and a photo, can take this place. In this paper, the method under test is the detection pipeline of Section 2.4 (Fig. 2).
 
 ![Evaluation pipeline. Each walkthrough video, recorded with the capture protocol, is processed by the method under test. Its detected assets, each with a type and a photo, are labeled against a hand-counted ground truth and then evaluated. The method under test is replaceable; in this paper, it is the detection pipeline of Fig. 2.](figures/evaluation.png)
 
-### 1) Capture protocol
+### 2.2.1 Capture protocol
 
 Each scene is recorded with a fixed capture protocol, so that differences between videos come from the device and not from the walk:
 
@@ -106,11 +112,11 @@ Each scene is recorded with a fixed capture protocol, so that differences betwee
 5. The walk enters every room and corridor of the region of interest and turns once inside each room.
 6. The ceiling is kept in view regularly, and the lens is never covered by a hand.
 
-### 2) Ground truth and labeling
+### 2.2.2 Ground truth and labeling
 
 Both the ground truth and the labels of the detected assets are made by hand. The ground truth is the number of assets per type inside the region of interest, which consists of the rooms and corridors that the walk enters; a double door counts as one door. Every detected asset is labeled from its photo as correct, duplicate, or false positive. A detected asset is correct when its photo shows an asset of the prompted type, and a duplicate when that asset already has a correct detection; any other detection is a false positive. The position of a detected asset is not compared with a ground-truth position, so the evaluation measures detection and counting but not localization.
 
-### 3) Metrics
+### 2.2.3 Metrics
 
 Detection quality is measured with precision, recall, and F1-score, the measures used for per-asset evaluation in [8], [9]. For one asset type in one video, a true positive (TP) is a detected asset labeled correct. Duplicates and false positives both count as false positives (FP), and a ground-truth asset without a correct detection is a false negative (FN). Correct detections in excess of the ground-truth count are counted as FP, so that TP + FN equals the ground-truth count. Precision $P$, recall $R$, and F1-score $F_1$ are
 
@@ -118,11 +124,11 @@ $$P = \frac{\mathrm{TP}}{\mathrm{TP} + \mathrm{FP}}, \qquad R = \frac{\mathrm{TP
 
 Precision is the share of the detected assets that are correct, so duplicates lower it because each one is a further detection to check. Recall is the share of the assets present that are detected, and the F1-score is the harmonic mean of both. Pooled scores over asset types, scenes, or devices sum TP, FP, and FN before dividing.
 
-The cost of a method is measured with its processing time and its peak GPU memory. Processing time is the wall-clock time from the input video to the output of the method on the workstation described in Section II-D. Peak GPU memory is the largest amount of GPU memory allocated by SAM 3 during the detection of one asset type; the memory of the other steps was not recorded. For the detection pipeline of this paper, pose coverage is reported as well: the share of the frames given to SfM that receive a camera pose in the largest reconstructed model. An asset that is seen only in frames without a pose cannot be located.
+The cost of a method is measured with its processing time and its peak GPU memory. Processing time is the wall-clock time from the input video to the output of the method on the workstation described in Section 2.4. Peak GPU memory is the largest amount of GPU memory allocated by SAM 3 during the detection of one asset type; the memory of the other steps was not recorded. For the detection pipeline of this paper, pose coverage is reported as well: the share of the frames given to SfM that receive a camera pose in the largest reconstructed model. An asset that is seen only in frames without a pose cannot be located.
 
-## C. Evaluation data
+## 2.3 Evaluation data
 
-The evaluation data consist of nine videos: three scenes, each recorded with three consumer devices. The scenes are a lecture podium in a university building (scene001), an office space in a university building (scene002), and a basement hall in an office building (scene003). The protocol specified 1080p for the S25 (Table I), but all three S25 videos were recorded in 4K; the detection pipeline scales both to the same frame size of 1920 x 1080 pixels (Section II-D). The 360° videos were exported from the Insta360 phone app as equirectangular 4K videos, and the glasses videos were transferred through the Meta AI phone app.
+The evaluation data consist of nine videos: three scenes, each recorded with three consumer devices. The scenes are a lecture podium in a university building (scene001), an office space in a university building (scene002), and a basement hall in an office building (scene003). The protocol specified 1080p for the S25 (Table I), but all three S25 videos were recorded in 4K; the detection pipeline scales both to the same frame size of 1920 x 1080 pixels (Section 2.4). The 360° videos were exported from the Insta360 phone app as equirectangular 4K videos, and the glasses videos were transferred through the Meta AI phone app.
 
 TABLE I. Capture devices and recorded videos
 
@@ -149,7 +155,7 @@ TABLE II. Ground truth per scene
 
 Wall sockets make up 36 of the 59 assets, so the pooled scores are also reported without them.
 
-## D. Detection pipeline
+## 2.4 Detection pipeline
 
 One command converts a video into a 3D floor model in six steps (Fig. 2).
 
@@ -168,9 +174,9 @@ Detections are grouped into assets by their SAM 3 tracks, not in 3D. SAM 3 retur
 
 The floor outline comes from monocular depth: MoGe-2 recovers a metric-scale 3D point map of a scene from a single image [12], and these point maps are fused with the camera poses into the room scan of step 5.
 
-# III. Results
+# 3. Results
 
-## A. Asset detection per device
+## 3.1 Asset detection per device
 
 Table III shows the pooled results per device. The S25 has the highest precision (0.57), and the Insta360 has the highest recall (0.42). The Insta360 also produces more than three times as many points as the S25 (95 against 28), 16 of which are duplicates and 54 false positives. When wall sockets are left out, recall rises to 0.65 for the S25, 0.61 for the glasses and 0.96 for the Insta360, which then finds 22 of the remaining 23 assets.
 
@@ -184,7 +190,7 @@ TABLE III. Pooled results per device over the three scenes (59 assets)
 
 The scenes give very different results. In scene003, which has no wall sockets, the S25 reaches a precision of 0.80 and a recall of 0.73, and the Insta360 finds all 11 assets at a precision of 0.20. In scene001, where 28 of the 30 assets are wall sockets, no device gets above a recall of 0.10.
 
-## B. Asset detection per asset type
+## 3.2 Asset detection per asset type
 
 Table IV breaks the results down by asset type. Fire extinguishers, fire hose reels and emergency exit signs are found in every video that contains them, on all three devices, although each type has only two instances per device. Wall sockets are almost never found: 1 of 36 with the S25 and with the glasses, and 3 of 36 with the Insta360. Interior doors account for 14 of the 16 Insta360 duplicates.
 
@@ -200,9 +206,9 @@ TABLE IV. Recall (correct / ground truth) and precision per asset type, pooled o
 | Light switch | 0/2 | 1/2 | 1/2 | - | 0.50 | 0.14 |
 | Wall socket | 1/36 | 1/36 | 3/36 | 0.25 | 0.20 | 0.23 |
 
-# IV. Discussion
+# 4. Discussion
 
-## A. Interpretation
+## 4.1 Interpretation
 
 Without any training data, the pipeline finds distinctive safety assets in consumer walkthrough video, but it does not yet produce a complete inventory. Fire extinguishers, fire hose reels and exit signs were found with every device, in line with the complete recall for exit signs reported with an open-vocabulary prompt in [8]. Small fixtures are the main weakness, as almost no wall sockets were found.
 
@@ -210,15 +216,15 @@ Without training data, the pipeline stays below a trained detector in precision,
 
 The capture device mainly shifts the balance between recall and precision. The 360° camera covers more directions per frame than the other two devices, which is the most likely reason for its high recall without sockets (0.96). It also gives the most false positives and duplicates. Most duplicates are doors: for a large object, the box centre falls on a different part of the object from each viewpoint, so the points of one door can end up more than the 0.5 m merge distance apart. The study in [9] describes the opposite problem, where two fire extinguishers next to each other were clustered into one and the extinguisher recall dropped to 50 %. A single merge distance therefore does not suit both large and small assets. The S25 gives the cleanest list, and the glasses fall between the two other devices.
 
-## B. Limitations
+## 4.2 Limitations
 
 The evaluation covers three scenes with 59 assets, recorded on one day by one person, and each video was processed only once. The safety asset types have only two instances per device, so their complete recall is not a reliable estimate. Wall sockets dominate the ground truth and pull the pooled recall down, which is why the results are also given per type and without sockets. All detected points were labelled by one person from their photos. Ceiling lights and further asset types were not scored, and the position accuracy of the asset points was not measured.
 
-## C. Future work
+## 4.3 Future work
 
 Each of the main error sources points to a next step. A merge distance per asset type or object size could remove the door duplicates, downward views or a lower camera position could help with wall sockets, and a confidence threshold or a second check could reduce false positives. Measuring the position error, recording more scenes with more instances per type and adding a second annotator would make the results more reliable. Because the evaluation pipeline is reusable, other detectors, such as a fine-tuned model, can be compared on the same videos.
 
-# V. Conclusion
+# 5. Conclusion
 
 A local pipeline that turns one consumer walkthrough video into an asset list with photos finds distinctive safety assets on all three tested devices without any training data, but it misses almost all wall sockets. The smartphone produces the most precise list. The 360° camera finds nearly every asset apart from sockets, at the cost of many duplicates and false positives. The evaluation pipeline provides a baseline against which other detection and reconstruction methods can be compared.
 
