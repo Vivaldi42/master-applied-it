@@ -149,3 +149,136 @@ Discussion
 
 Conclusion
 - Abstracting away the results, generalization.
+
+---
+Portfolio Submission Review - Tom and Nico - 15.12.2026
+Feedback from teachers:
+
+Your preliminary paper demonstrates considerable progress towards Master's-level applied IT research. Particularly positive is the shift from generating a 3D model as an objective in itself towards addressing the actual professional need of identifying and localising building assets. This is much more solution-driven and provides a stronger foundation for your research.
+
+Your identification of a reusable evaluation pipeline as a research contribution is also promising. The paper is generally well written, logically structured and transparent about experimental results, including unsuccessful outcomes and technical limitations.
+
+Your main challenge is now to move beyond developing and evaluating a particular technical implementation towards deriving more general knowledge that other IT professionals can apply.
+
+I recommend concentrating on five priorities.
+
+- Complete the evaluation of the intended professional solution.
+
+Your current evaluation addresses asset detection and counting but not localisation, despite localisation being a central requirement of the professional application. Establish the required spatial accuracy with professional stakeholders and evaluate whether your solution meets this requirement. A realistic 3D model is not necessarily required, but reliable spatial information is.
+
+- Strengthen your experimental methodology.
+
+Your current dataset provides useful exploratory evidence, but the limited number of assets, unbalanced asset distribution, incomplete processing runs and differences between device-specific processing configurations restrict the strength of your conclusions. Make explicit what you are comparing and address the methodological limitations that most directly influence your findings.
+
+- Move from measuring performance towards explaining performance.
+
+The differences between asset types and capture configurations are interesting, but investigate why these differences occur. Distinguish between limitations caused by asset visibility, object detection, tracking, camera pose estimation and spatial processing. This will enable you to derive more meaningful insights than simply establishing which configuration performs best.
+
+You can think of introducing a structured failure analysis that distinguishes between the different stages of the pipeline.
+
+    Capture: Is the physical asset sufficiently visible in the recorded video?
+
+    Detection: Does the model correctly recognise the visible asset?
+
+    Tracking: Are repeated observations associated with the same physical asset?
+
+    Spatial processing: Can the detected asset be positioned, and are duplicates correctly merged?
+
+    Inventory quality: Is the resulting asset inventory complete, accurate and useful?
+
+- Develop your contribution to transferable IT-domain knowledge.
+
+Your reusable evaluation pipeline provides a good starting point. However, consider developing it further into a more general evaluation framework for video-based physical asset inventory systems. Derive and substantiate principles concerning capture strategies, physical asset identification, error propagation, spatial localisation and evaluation metrics. Make explicit under which conditions these principles are applicable.
+
+- Strengthen the connection with professional practice.
+
+Establish which performance characteristics actually matter to building inspectors, including inventory completeness, localisation accuracy, verification effort and overall inspection efficiency. Use these requirements to justify your evaluation criteria and interpret the experimental results.
+
+I would not recommend investing substantially more time in improving the visual realism of the reconstructed 3D model unless this is necessary to meet an established professional requirement.
+
+Instead, focus on understanding and validating the mechanisms that determine whether a video-based asset inventory system produces reliable and professionally useful information.
+
+Your paper should ultimately demonstrate not only how well your particular combination of SAM 3, COLMAP and consumer capture devices performs, but also what other IT professionals can learn from your investigation when designing and evaluating comparable computer vision solutions.
+
+You might consider to change your research question to better fit it to the project’s objectives. An alternative research question may sound like this:.
+
+How can consumer video and open-vocabulary object detection be used to generate reliable building asset inventories, and which factors determine the effectiveness and limitations of such an approach?
+
+This would allow you to investigate the influence of capture methods, asset characteristics, detection algorithms and spatial processing without making any particular technology the starting point.
+
+Your reusable evaluation pipeline is potentially the strongest contribution of the paper. However, a reusable software pipeline is not automatically a validated research methodology. You still need to demonstrate that the methodology enables meaningful, reliable and reproducible comparisons between alternative solutions.
+
+About the generalisation
+
+Your reusable evaluation pipeline is a promising starting point for generalisation. Its modular structure enables alternative detection methods to be evaluated against the same ground truth.
+
+However, there are two different forms of generalisation that you should distinguish:
+
+Generalisation of the artefact: Can other IT professionals reuse your evaluation pipeline or replace its technical components?
+
+Generalisation of the knowledge: What can other IT professionals learn from your investigation when designing comparable solutions, even if they use different technologies?
+
+The paper currently addresses the first more explicitly than the second.
+
+Your findings could already form the basis for several candidate design and evaluation principles.
+
+Contextual finding
+	
+
+Potential transferable IT-domain insight
+
+Frame-level detection does not guarantee a correct inventory
+	
+
+Evaluate visual inventory systems at the level of unique physical entities rather than individual image detections.
+
+Detection performance differs substantially between asset types
+	
+
+Select detection approaches and capture protocols according to asset characteristics rather than assuming uniform model performance.
+
+Wider visual coverage increases recall but also duplicates and false positives
+	
+
+Balance capture coverage against the complexity of tracking, spatial association and verification.
+
+Missing camera poses prevent spatial processing
+	
+
+Evaluate dependencies and error propagation between components in multi-stage computer vision pipelines.
+
+Processing failures affect inventory completeness
+	
+
+Include computational robustness and failure recovery in the evaluation of AI-based inventory systems.
+
+Pooled metrics are dominated by frequently occurring assets
+	
+
+Combine aggregate performance measures with asset-specific and task-specific evaluation criteria.
+
+ 
+
+Please use the list above for inspiration not as requirements for firther development and refinement of your research, project and paper.
+
+---
+
+Level 4 Software
+
+Level 3 Hardware interfacing
+
+For feedback on your paper, see portflow (Nico's feedback) and above (Tom's feedback).
+
+We see you growing during the semester. At the start of the semester you were interested in technology, but the technology was not alway related to the goals/context of the project. We see improvement here, but you can further improve when writing your paper. You can relate methodology, results and discussion of your paper more to the context of maintenance. One of the things is localization of the assets (measure in the real world). Also, Heijmans is currently using another software solution which you will look at. A third aspect is gathering more data. 
+
+Regarding your pipeline (as described in your paper). Where do you see possibilities for improvement? If it does not fit in the semester, then you have recommendations for future research.
+
+How can you compare your method to laser scanning that is often used? Think of costs, accuracy, etc. Can you show that the level of accuracy reached with your approach is suitable for maintenance? This would be a contribution to the domain: you would make the measurement easier and cheaper without giving up required accuracy. 
+
+Basically, you transfer technology to a solution that works in practice.
+
+Regarding level 3 Hardware Interfacing. We advise you to read the HBO-i description of Hardware Interfacing (level 3) and relate your project to level 3 Hardware Interfacing. This may help you to improve your project further.
+
+Video capturing is done by a person. What are the instructions for the human to create a video that fits the purpose? Are wall sockets needed? etc.  This is about standardization of capturing the video. We think you should pay attention to this in your research and in your paper. 
+
+A possible idea: may be the capturing of a video can be done by a robot.
