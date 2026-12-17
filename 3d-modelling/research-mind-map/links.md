@@ -143,3 +143,10 @@ https://github.com/maybeLx/MVSFormerPlusPlus
 
 #  10 World Models & Simulation Technologies to Watch - AI video, but a good overview
 https://www.youtube.com/watch?v=QhkiJ0c4CVE
+
+# Cluedo Tech
+https://www.cluedotech.com/ai-inventory-case-study
+
+# 3D Reconstruction of historic buildings (using LIDAR)
+# A practical workflow for the 3D reconstruction of complex historic sites and their decorative interiors: Florence As It Was and the church of Orsanmichele
+https://www.nature.com/articles/s40494-022-00750-1
