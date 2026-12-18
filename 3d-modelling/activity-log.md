@@ -265,3 +265,4 @@
 ## 18-12-2026
 
 - MoGe-2 weight licence changed from MIT to CC BY-NC-SA 4.0 on 11-12-2026 (decision 92). Open after the holiday: limitation and software line in the paper, MoGe-3 weight licence.
+- Raw data backup: `data/` (111 files, 9.3 GB, 46 videos) copied to the external disk (`3d-modelling-data/` on the 931 GB NTFS USB disk) with `manifest.sha256`. File list and sizes match the SSD; all 46 checksums verified after a remount.
