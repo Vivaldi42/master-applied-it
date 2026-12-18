@@ -107,7 +107,9 @@ def main():
     from moge.model.v2 import MoGeModel
     t0 = time.time()
     dev = torch.device("cuda")
-    model = MoGeModel.from_pretrained("Ruicheng/moge-2-vitl-normal").to(dev).eval()
+    # Pinned revision: the repo's main branch no longer has model.pt (404 since 17-12-2026).
+    model = MoGeModel.from_pretrained("Ruicheng/moge-2-vitl-normal",
+                                      revision="cb0e8bbd6b1e243589717c78e750b1ba4c093acf").to(dev).eval()
     step = 4  # pixel stride for back-projection
     ys, xs = np.mgrid[0:h:step, 0:w:step]
     rays = np.stack([(xs - cx) / f, (ys - cy) / f, np.ones_like(xs, float)], -1)
