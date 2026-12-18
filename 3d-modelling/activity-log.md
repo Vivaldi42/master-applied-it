@@ -255,3 +255,9 @@
 - Next: S1, subsection "D. Metrics" with formulas, then recompute precision and recall from the label files.
 - Found while checking the GPU memory values: SAM 3 ran out of GPU memory in the night run of 09-12. Interior door detection stopped after 50 to 80 % of the frames in 5 of 6 S25 and glasses videos; in exp325 five scored types failed on views 10 and 11. No reruns; stated as a limitation (decision 87). Paper metrics extended by pose coverage, processing time and peak GPU memory (decisions 85, 86).
 - Paper Methods finished: structure 2.1 design constraints, 2.2 evaluation pipeline (capture protocol, ground truth and labeling, metrics with TP/FP/FN, P, R, F1, processing time, peak GPU memory, pose coverage), 2.3 evaluation data, 2.4 detection pipeline at method level (decisions 88 to 90). Fig. 1 evaluation pipeline and Fig. 2 detection pipeline split; decimal section numbering.
+
+## 17-12-2026
+
+- Demo video `data/room025` (S25, 164 s, 3840 x 2160), asset types fire extinguisher and emergency exit sign. No ground truth. `video_to_abstract.sh`: detection exp386 (fire extinguisher 6, exit sign 3), camera poses exp387 (409 of 409 frames, reprojection error 1.02 px); floor and ceiling step failed.
+- Cause: `Ruicheng/moge-2-vitl-normal` no longer has `model.pt` on its main branch (HTTP 404). `layout_shell.py` pinned to revision `cb0e8bbd` (the cached version of all earlier runs). Steps 3 to 5 rerun by hand: exp391 (ceiling 3.11 m, 34 of 103 frames skipped), exp392 (4 walls, floor area 0.6 m², not plausible), exp393 (fire extinguisher 4 points, exit sign 1 point).
+- room025 ground truth: fire extinguisher 6, exit sign 6 (`data/room025/ground-truth.csv`). Points labelled from the photos of exp393 (duplicates count as errors, decision 82): fire extinguisher 2 correct + 2 duplicates, precision 0.50, recall 0.33; exit sign 1 correct, precision 1.00, recall 0.17.
