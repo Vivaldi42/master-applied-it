@@ -261,3 +261,7 @@
 - Demo video `data/room025` (S25, 164 s, 3840 x 2160), asset types fire extinguisher and emergency exit sign. No ground truth. `video_to_abstract.sh`: detection exp386 (fire extinguisher 6, exit sign 3), camera poses exp387 (409 of 409 frames, reprojection error 1.02 px); floor and ceiling step failed.
 - Cause: `Ruicheng/moge-2-vitl-normal` no longer has `model.pt` on its main branch (HTTP 404). `layout_shell.py` pinned to revision `cb0e8bbd` (the cached version of all earlier runs). Steps 3 to 5 rerun by hand: exp391 (ceiling 3.11 m, 34 of 103 frames skipped), exp392 (4 walls, floor area 0.6 m², not plausible), exp393 (fire extinguisher 4 points, exit sign 1 point).
 - room025 ground truth: fire extinguisher 6, exit sign 6 (`data/room025/ground-truth.csv`). Points labelled from the photos of exp393 (duplicates count as errors, decision 82): fire extinguisher 2 correct + 2 duplicates, precision 0.50, recall 0.33; exit sign 1 correct, precision 1.00, recall 0.17.
+
+## 18-12-2026
+
+- MoGe-2 weight licence changed from MIT to CC BY-NC-SA 4.0 on 11-12-2026 (decision 92). Open after the holiday: limitation and software line in the paper, MoGe-3 weight licence.

@@ -252,6 +252,8 @@ The higher recall of the Insta360 comes at a higher processing time. For the thr
 
 ## 4.2 Limitations
 
+<!-- TODO after the holiday (decision 92): MoGe-2 weights relicensed from MIT to CC BY-NC-SA 4.0 on 11-12-2026; all runs used the MIT weights (Hugging Face revision cb0e8bbd). Add as a limitation (commercial use needs another depth model) and name the revision in the software line of Section 2. Check the MoGe-3 weight licence. -->
+
 The evaluation data are small and unbalanced. The three scenes with 59 assets were recorded on one day by one person, and each video was processed once. Wall sockets make up 36 of the 59 assets, so the pooled results mainly reflect them. Each safety asset type has only two instances per device, so its recall of 1.00 is not a reliable estimate.
 
 The evaluation measures detection, not localization. Every detected point was labeled from its photo by one person, without a second annotator, and the position error of the points was not measured. Each video also has its own coordinate frame: the unit is the metre and the floor is at zero height, but the horizontal origin and orientation differ between videos. The positions of one asset can therefore not be compared across devices.

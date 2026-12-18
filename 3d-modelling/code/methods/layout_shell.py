@@ -8,7 +8,8 @@ Example:
 Steps:
   1. Camera poses and intrinsics from the COLMAP text model: sparse/main-txt (phone, colmap_sparse.sh)
      or sparse/0-txt with the perspective views in images/ (360° video, pano_sfm.py).
-  2. Metric depth per frame with MoGe-2 (Ruicheng/moge-2-vitl-normal, MIT) on undistorted frames.
+  2. Metric depth per frame with MoGe-2 (Ruicheng/moge-2-vitl-normal, revision cb0e8bbd, MIT;
+     the weights are CC BY-NC-SA 4.0 since 11-12-2026, decision 92) on undistorted frames.
   3. Scale: per frame, median of COLMAP depth / MoGe depth over the COLMAP points seen in it
      (brings each depth map into COLMAP units). The median over all frames converts to metres.
   4. Fusion: back-projection of every frame, 2 cm voxel grid, outlier removal.
